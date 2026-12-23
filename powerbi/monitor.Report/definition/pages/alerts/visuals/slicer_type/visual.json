@@ -240,6 +240,11 @@
         }
       ]
     },
+    "syncGroup": {
+      "groupName": "Type",
+      "fieldChanges": true,
+      "filterChanges": true
+    },
     "drillFilterOtherVisuals": true
   }
 }

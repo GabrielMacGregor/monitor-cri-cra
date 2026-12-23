@@ -1,0 +1,166 @@
+/// One row per CRI/CRA and month with a report. It gives the totals that alerts are compared with.
+table Filings
+
+	/// Reports in the selected month. Blank for issuers without any.
+	measure 'Reports filed' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Filings ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth
+			    )
+		formatString: #,0
+
+	/// Reports from which the share over 90 days can be computed.
+	measure 'Usable reports' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Filings ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Filings[Status] IN { "On alert", "Not on alert" } )
+			    )
+		formatString: #,0
+
+	measure 'Issuers reporting' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( Filings[Issuer CNPJ] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth
+			    ) + 0
+		formatString: #,0
+
+	measure 'Issuers with alerts' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( Filings[Issuer CNPJ] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Filings[Status] IN { "On alert" } )
+			    ) + 0
+		formatString: #,0
+
+	/// Issues on alert over reports with a usable figure. For charts by month.
+	measure 'Share on alert by month' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( Filings ), KEEPFILTERS ( Filings[Status] IN { "On alert" } ) ) + 0,
+			    CALCULATE (
+			        COUNTROWS ( Filings ),
+			        KEEPFILTERS ( Filings[Status] IN { "On alert", "Not on alert" } )
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Same share for every issuer together, to compare with the one selected.
+	measure 'All issuers' = CALCULATE ( [Share on alert by month], REMOVEFILTERS ( Issuer ) )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Blank until an issuer is selected.
+	measure 'Selected issuer' = IF ( ISFILTERED ( Issuer[Issuer] ), [Share on alert by month] )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Issues on alert over reports with a usable figure, in the selected month.
+	measure 'Share on alert' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        [Share on alert by month],
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Same share 12 months earlier. Blank before July 2022, when CRI reports had no such figure.
+	measure 'Share on alert a year before' =
+			VAR PastMonth = EDATE ( [Selected month], -12 )
+			RETURN
+			    IF (
+			        PastMonth >= DATE ( 2022, 7, 1 ),
+			        CALCULATE (
+			            [Share on alert by month],
+			            REMOVEFILTERS ( 'Month' ),
+			            'Month'[Month] = PastMonth
+			        )
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// How concentrated alerts are. Ties are settled by CNPJ, so there are never more than five.
+	measure 'Top five issuers' =
+			VAR ByIssuer =
+			    ADDCOLUMNS ( VALUES ( Issuer[Issuer CNPJ] ), "@Alerts", [On alert] )
+			VAR TopFive =
+			    TOPN ( 5, ByIssuer, [@Alerts], DESC, Issuer[Issuer CNPJ], ASC )
+			RETURN
+			    DIVIDE ( SUMX ( TopFive, [@Alerts] ), [On alert] )
+		formatString: 0%;-0%;0%
+
+	/// Blank, not zero, for issuers without reports, so that they stay out of the table.
+	measure 'Issuer alerts' = IF ( NOT ISBLANK ( [Reports filed] ), [On alert] )
+		formatString: #,0
+		displayFolder: Tables
+
+	/// Reports without a portfolio, or with negative amounts.
+	measure 'Unusable reports' =
+			IF ( NOT ISBLANK ( [Reports filed] ), [Reports filed] - [Usable reports] )
+		formatString: #,0
+		displayFolder: Tables
+
+	/// Subtitle of the issuers page.
+	measure 'Issuers page note' =
+			FORMAT ( [Selected month], "mmmm yyyy", "en-US" ) & ": "
+			    & FORMAT ( [Reports filed], "#,0", "en-US" ) & " CRI and CRA reports, "
+			    & FORMAT ( [Usable reports], "#,0", "en-US" )
+			    & " with a usable figure. Shares count issues, not amounts."
+
+	column 'Certificate key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Certificate key
+
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Issuer CNPJ'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Issuer CNPJ
+
+	/// On alert, Not on alert or No usable figure.
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	partition Filings = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(BaseUrl, [RelativePath = "fct_delinquency.parquet"])),
+				    Labelled = Table.AddColumn(
+				        Source,
+				        "Status",
+				        each if [is_on_alert] = null then "No usable figure" else if [is_on_alert] then "On alert" else "Not on alert",
+				        type text
+				    ),
+				    Kept = Table.SelectColumns(Labelled, {"certificate_key", "reference_month", "issuer_cnpj", "Status"}),
+				    Renamed = Table.RenameColumns(
+				        Kept,
+				        {
+				            {"certificate_key", "Certificate key"},
+				            {"reference_month", "Month"},
+				            {"issuer_cnpj", "Issuer CNPJ"}
+				        }
+				    )
+				in
+				    Renamed

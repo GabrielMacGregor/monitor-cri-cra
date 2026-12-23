@@ -9,3 +9,15 @@ relationship movement_issuer
 relationship movement_month
 	fromColumn: Movements.Month
 	toColumn: Month.Month
+
+relationship filing_certificate
+	fromColumn: Filings.'Certificate key'
+	toColumn: Certificate.'Certificate key'
+
+relationship filing_issuer
+	fromColumn: Filings.'Issuer CNPJ'
+	toColumn: Issuer.'Issuer CNPJ'
+
+relationship filing_month
+	fromColumn: Filings.Month
+	toColumn: Month.Month

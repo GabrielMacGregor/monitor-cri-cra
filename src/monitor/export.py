@@ -11,7 +11,13 @@ from pathlib import Path
 
 import duckdb
 
-TABLES = ("dim_certificate", "dim_issuer", "dim_month", "fct_alert_movements")
+TABLES = (
+    "dim_certificate",
+    "dim_issuer",
+    "dim_month",
+    "fct_alert_movements",
+    "fct_delinquency",
+)
 
 
 def export(database: Path, target: Path) -> dict[str, int]:

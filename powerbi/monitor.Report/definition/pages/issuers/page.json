@@ -1,0 +1,263 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "issuers",
+  "displayName": "Alerts by issuer",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "only_complete_months",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Month"
+              }
+            },
+            "Property": "Is complete"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Month",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Is complete"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#f7f7f7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "slicer_month",
+      "target": "trend",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "slicer_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "slicer_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "note",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "kpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "kpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "issuers",
+      "target": "issues",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "slicer_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "slicer_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "note",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "issuers",
+      "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "issues",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "slicer_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "slicer_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "note",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "kpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "kpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "issuers",
+      "type": "NoFilter"
+    },
+    {
+      "source": "issues",
+      "target": "trend",
+      "type": "NoFilter"
+    }
+  ]
+}
