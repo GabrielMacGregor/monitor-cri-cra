@@ -31,6 +31,7 @@ present as (
             else 'first_seen'
         end as movement,
         alerts.started_month as alert_started_month,
+        alerts.start_is_known,
         now.unpaid_over_90,
         now.unpaid_over_90_ratio
     from on_alert as now
@@ -48,6 +49,7 @@ gone as (
         months.reference_month,
         case when now.is_on_alert is null then 'no_usable_report' else 'left' end as movement,
         alerts.started_month as alert_started_month,
+        alerts.start_is_known,
         -- Last known figures, from the month before.
         before.unpaid_over_90,
         before.unpaid_over_90_ratio
@@ -69,6 +71,7 @@ select
     issuers.issuer_cnpj,
     moves.movement,
     moves.alert_started_month,
+    moves.start_is_known,
     moves.unpaid_over_90,
     moves.unpaid_over_90_ratio
 from (select * from present union all select * from gone) as moves

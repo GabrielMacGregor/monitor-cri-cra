@@ -45,8 +45,8 @@ def late(code, month, unpaid, not_due="900"):
     return report(code, unpaid, month=f"2026-{month:02}-01", not_due=not_due, over_90=True)
 
 
-def named(code, name, month="2026-09-01"):
-    return {**report(code, "0", month=month, issuer="9"), "Companhia_Emissora": name}
+def named(code, name, month="2026-09-01", issuer="9"):
+    return {**report(code, "0", month=month, issuer=issuer), "Companhia_Emissora": name}
 
 
 def save(folder, dataset, run_id, rows):
@@ -85,6 +85,8 @@ def query(tmp_path_factory):
         *[named(f"OLD{i}", "Former name", month="2025-08-01") for i in range(3)],
         *[named(f"TYPO{i}", "Acme Securtizadora") for i in range(2)],
         named("OTHER", "ACME S.A."),
+        *[named(f"ZERO{i}", "0", issuer="8") for i in range(2)],
+        named("LETTERS", "BETA SECURITIZADORA S.A4", issuer="8"),
     ]
     for run_id, restated, silent in zip(RUNS, [("0", 1), ("50", 2), ("50", 2)], "121", strict=True):
         changing = [report("RESTATED", *restated), report("SILENT", silent)]
@@ -149,6 +151,11 @@ def test_transfer_is_one_certificate_with_the_current_issuer(query):
 def test_issuer_goes_by_its_most_common_recent_name_without_the_known_typos(query):
     sql = "select issuer_name from gold.dim_issuer where issuer_cnpj = '9'"
     assert query(sql) == [("Acme Securitizadora",)]
+
+
+def test_issuer_name_without_letters_is_the_last_choice(query):
+    sql = "select issuer_name from gold.dim_issuer where issuer_cnpj = '8'"
+    assert query(sql) == [("BETA SECURITIZADORA S.A.",)]
 
 
 def test_last_line_wins_when_a_report_is_repeated(query):
@@ -227,6 +234,11 @@ def test_movements_keep_the_start_of_the_alert_across_a_gap(query):
 
     assert starts("SKIPPED") == [6, 6, 6, 6]
     assert starts("AGAIN") == [6, 6, 8, 8, 8]
+    known = query(
+        "select start_is_known from gold.fct_alert_movements "
+        "where certificate_key = 'CRI-AGAIN' order by reference_month"
+    )
+    assert known == [(False,), (False,), (True,), (True,), (True,)]
 
 
 def test_partial_month_is_not_the_latest_complete_one(query):

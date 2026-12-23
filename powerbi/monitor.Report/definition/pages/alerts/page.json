@@ -148,6 +148,16 @@
       "source": "trend",
       "target": "gone",
       "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "note",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "note",
+      "type": "NoFilter"
     }
   ]
 }
