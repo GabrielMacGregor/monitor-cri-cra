@@ -9,6 +9,10 @@ Versioned history of Brazilian securitization reports (CRI and CRA), built from
 **Status:** collection runs every week. The delinquency model (dbt and DuckDB) and two Power BI
 pages run locally. Orchestration is planned and not built yet.
 
+**Data story:** [Late payments are back in Brazilian farm credit](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=en),
+also [in Portuguese](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=pt). It shows what the
+October 2026 reports say about agribusiness securities.
+
 ![Alerts of the month, October 2026](docs/images/alerts-of-the-month.jpg)
 
 A second page, "Alerts by issuer", compares securitization companies. Selecting one shows its history
