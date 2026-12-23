@@ -104,13 +104,13 @@ def query(tmp_path_factory):
 
 
 def delinquency(query, code, column):
-    return query(f"select {column} from marts.fct_delinquency where certificate_key = '{code}'")
+    return query(f"select {column} from gold.fct_delinquency where certificate_key = '{code}'")
 
 
 def test_restatement_keeps_both_figures_and_the_fact_uses_the_new_one(query):
     columns = "previous_version, version, previous_unpaid_amount, unpaid_amount, unpaid_change"
     rows = query(
-        f"select {columns} from marts.fct_restatements where certificate_key = 'CRI-RESTATED'"
+        f"select {columns} from gold.fct_restatements where certificate_key = 'CRI-RESTATED'"
     )
     assert rows == [(1, 2, 0, 50, 50)]
     assert delinquency(query, "CRI-RESTATED", "unpaid_amount") == [(50,)]
@@ -118,7 +118,7 @@ def test_restatement_keeps_both_figures_and_the_fact_uses_the_new_one(query):
 
 def test_change_without_new_version_is_seen_even_when_it_is_undone(query):
     rows = query(
-        "select unpaid_change from marts.fct_restatements "
+        "select unpaid_change from gold.fct_restatements "
         "where certificate_key = 'CRI-SILENT' order by revision"
     )
     assert rows == [(1,), (-1,)]
@@ -126,7 +126,7 @@ def test_change_without_new_version_is_seen_even_when_it_is_undone(query):
 
 
 def test_only_real_changes_count_as_restatements(query):
-    keys = query("select distinct certificate_key from marts.fct_restatements order by 1")
+    keys = query("select distinct certificate_key from gold.fct_restatements order by 1")
     assert keys == [("CRI-RESTATED",), ("CRI-SILENT",)]
 
 
@@ -138,16 +138,16 @@ def test_ratio_is_empty_when_it_would_mislead(query):
 
 def test_reports_without_the_signal_or_a_code_stay_out_of_the_fact(query):
     assert delinquency(query, "CRI-OLDFORM", "*") == []
-    assert query("select * from marts.dim_certificate where certificate_code = 'X'") == []
+    assert query("select * from gold.dim_certificate where certificate_code = 'X'") == []
 
 
 def test_transfer_is_one_certificate_with_the_current_issuer(query):
-    sql = "select was_transferred, current_issuer_cnpj from marts.dim_certificate"
+    sql = "select was_transferred, current_issuer_cnpj from gold.dim_certificate"
     assert query(f"{sql} where certificate_key = 'CRI-MOVED'") == [(True, "2")]
 
 
 def test_issuer_goes_by_its_most_common_recent_name_without_the_known_typos(query):
-    sql = "select issuer_name from marts.dim_issuer where issuer_cnpj = '9'"
+    sql = "select issuer_name from gold.dim_issuer where issuer_cnpj = '9'"
     assert query(sql) == [("Acme Securitizadora",)]
 
 
@@ -163,13 +163,13 @@ def test_same_code_in_cri_and_cra_is_two_certificates(query):
 def alerts(query, code):
     return query(
         "select month(started_month), start_is_known, months_on_alert, is_confirmed, status "
-        f"from marts.fct_alerts where certificate_key = 'CRI-{code}' order by alert_number"
+        f"from gold.fct_alerts where certificate_key = 'CRI-{code}' order by alert_number"
     )
 
 
 def test_alert_runs_from_the_first_report_over_the_limit_until_it_drops(query):
     assert alerts(query, "ENDED") == [(6, True, 2, True, "below_limit")]
-    sql = "select month(ended_month), peak_ratio, last_ratio from marts.fct_alerts"
+    sql = "select month(ended_month), peak_ratio, last_ratio from gold.fct_alerts"
     assert query(f"{sql} where certificate_key = 'CRI-ENDED'") == [(8, 0.4, 0.4)]
 
 
@@ -194,7 +194,7 @@ def test_silence_is_not_reported_as_recovery(query):
 def test_movements_say_what_happened_to_each_alert(query):
     def moves(code):
         return query(
-            "select month(reference_month), movement from marts.fct_alert_movements "
+            "select month(reference_month), movement from gold.fct_alert_movements "
             f"where certificate_key = 'CRI-{code}' order by reference_month"
         )
 
@@ -220,7 +220,7 @@ def test_movements_say_what_happened_to_each_alert(query):
 def test_movements_keep_the_start_of_the_alert_across_a_gap(query):
     def starts(code):
         rows = query(
-            "select month(alert_started_month) from marts.fct_alert_movements "
+            "select month(alert_started_month) from gold.fct_alert_movements "
             f"where certificate_key = 'CRI-{code}' order by reference_month"
         )
         return [month for (month,) in rows]
@@ -231,7 +231,7 @@ def test_movements_keep_the_start_of_the_alert_across_a_gap(query):
 
 def test_partial_month_is_not_the_latest_complete_one(query):
     rows = query(
-        "select month(reference_month), is_complete, is_latest_complete from marts.dim_month"
+        "select month(reference_month), is_complete, is_latest_complete from gold.dim_month"
     )
     assert (10, False, False) in rows
     assert (9, True, True) in rows
