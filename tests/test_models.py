@@ -18,7 +18,18 @@ BANDS = (
 ).split()
 
 
-def report(code, unpaid, version=1, month="2026-09-01", issuer="1", not_due="900", over_90=False):
+def report(
+    code,
+    unpaid,
+    version=1,
+    month="2026-09-01",
+    issuer="1",
+    not_due="900",
+    over_90=False,
+    size="1000",
+    issue_value="1000",
+):
+    """`size` is the certificate in every other table: assets, receivables and amount paid in."""
     return {
         "Codigo_Identificacao_Certificado": code,
         "Data_Referencia": month,
@@ -35,14 +46,19 @@ def report(code, unpaid, version=1, month="2026-09-01", issuer="1", not_due="900
         **{f"Nao_Pagos_{b}": "" if unpaid == "" else "0" for b in BANDS},
         f"Nao_Pagos_{'91a120Dias' if over_90 else 'Ate30Dias'}": unpaid,
         "Creditos_Vencidos": unpaid,
-        "Valor_Atualizado_Emissao": "1000",
+        "Ativo": size,
+        # One name in the CRI files and another in the CRA ones.
+        **dict.fromkeys(("Creditos", "Direitos_Creditorios"), size),
+        **dict.fromkeys(("Total_Integralizado", "Valor_Total_Integralizado"), size),
+        "Valor_Atualizado_Emissao": issue_value,
         "Classe": "Sênior",
         "Situacao": "Adimplente",
     }
 
 
-def late(code, month, unpaid, not_due="900"):
-    return report(code, unpaid, month=f"2026-{month:02}-01", not_due=not_due, over_90=True)
+def late(code, month, unpaid, not_due="900", **sizes):
+    month = f"2026-{month:02}-01"
+    return report(code, unpaid, month=month, not_due=not_due, over_90=True, **sizes)
 
 
 def named(code, name, month="2026-09-01", issuer="9"):
@@ -82,6 +98,20 @@ def query(tmp_path_factory):
         late("GONE", 1, 300),
         late("EMPTIED", 8, 300),
         late("EMPTIED", 9, 0, not_due="0"),
+        # A portfolio nothing else in the report supports, in the middle of an alert.
+        late("ABSURD", 6, 0),
+        late("ABSURD", 7, 300),
+        late("ABSURD", 8, 300, not_due="435000000"),
+        late("ABSURD", 9, 300),
+        # Ten times the usual portfolio, and the rest of the report agrees: the issue grew.
+        *[late("GREW", month, 300) for month in (6, 7)],
+        late("GREW", 8, 300, not_due="12000", size="12300"),
+        # Above any real issue, even though the rest of the report repeats the figure.
+        late("HUGE", 9, 0, not_due="20000000000", size="20000000000"),
+        # Exactly at the tolerance, against the issue value alone.
+        late("TOLERATED", 7, 0, not_due="100", size="0", issue_value="100"),
+        late("TOLERATED", 8, 0, not_due="100", size="0", issue_value="100"),
+        late("TOLERATED", 9, 0, not_due="500", size="0", issue_value="100"),
         *[named(f"OLD{i}", "Former name", month="2025-08-01") for i in range(3)],
         *[named(f"TYPO{i}", "Acme Securtizadora") for i in range(2)],
         named("OTHER", "ACME S.A."),
@@ -136,6 +166,29 @@ def test_ratio_is_empty_when_it_would_mislead(query):
     assert delinquency(query, "CRI-STABLE", "unpaid_ratio") == [(0.1,)]
     assert delinquency(query, "CRI-NEGATIVE", "unpaid_ratio") == [(None,)]
     assert delinquency(query, "CRI-NOTHING", "unpaid_ratio") == [(None,)]
+
+
+def test_empty_ratio_says_why(query):
+    columns = "no_ratio_reason, unpaid_over_90_ratio, is_on_alert"
+    assert delinquency(query, "CRI-NEGATIVE", columns) == [("negative_amount", None, None)]
+    assert delinquency(query, "CRI-NOTHING", columns) == [("no_portfolio", None, None)]
+    assert delinquency(query, "CRI-HUGE", columns) == [("implausible_portfolio", None, None)]
+    assert delinquency(query, "CRI-STABLE", "no_ratio_reason") == [(None,)]
+
+
+def test_portfolio_is_implausible_only_when_nothing_else_supports_it(query):
+    def reasons(code):
+        return query(
+            "select month(reference_month), no_ratio_reason from gold.fct_delinquency "
+            f"where certificate_key = 'CRI-{code}' order by reference_month"
+        )
+
+    assert reasons("ABSURD") == [(6, None), (7, None), (8, "implausible_portfolio"), (9, None)]
+    assert reasons("GREW") == [(6, None), (7, None), (8, None)]
+    assert reasons("TOLERATED") == [(7, None), (8, None), (9, None)]
+    # Marked, not fixed.
+    sql = "select not_due_amount from gold.fct_delinquency where certificate_key = 'CRI-ABSURD'"
+    assert query(f"{sql} and month(reference_month) = 8") == [(435_000_000,)]
 
 
 def test_reports_without_the_signal_or_a_code_stay_out_of_the_fact(query):
@@ -193,6 +246,10 @@ def test_exactly_at_the_limit_or_recently_late_is_not_an_alert(query):
     assert delinquency(query, "CRI-TWICE", "is_on_alert") == [(False,)]
 
 
+def test_implausible_portfolio_does_not_end_an_alert(query):
+    assert alerts(query, "ABSURD") == [(7, True, 2, True, "open")]
+
+
 def test_silence_is_not_reported_as_recovery(query):
     assert alerts(query, "GONE") == [(1, False, 1, False, "stopped_reporting")]
     assert alerts(query, "EMPTIED") == [(8, False, 1, False, "ratio_unavailable")]
@@ -216,6 +273,12 @@ def test_movements_say_what_happened_to_each_alert(query):
         october,
     ]
     assert moves("EMPTIED") == [(8, "first_seen"), (9, "no_usable_report")]
+    assert moves("ABSURD") == [
+        (7, "entered"),
+        (8, "no_usable_report"),
+        (9, "returned"),
+        october,
+    ]
     assert moves("SKIPPED") == [
         (6, "first_seen"),
         (7, "no_usable_report"),

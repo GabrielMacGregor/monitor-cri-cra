@@ -23,10 +23,20 @@ models:
       - name: issuer_cnpj
         data_tests:
           - relationships: {arguments: {to: ref('dim_issuer'), field: issuer_cnpj}}
+      - name: no_ratio_reason
+        description: >
+          Why the ratios are empty: missing_amount, negative_amount, no_portfolio (nothing unpaid
+          or due) or implausible_portfolio (far above every other figure). Empty when they are not.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [missing_amount, negative_amount, no_portfolio, implausible_portfolio]
       - name: unpaid_ratio
-        description: Unpaid over unpaid plus not yet due. Empty when it cannot be computed.
+        description: Unpaid over unpaid plus not yet due. Empty when there is a no_ratio_reason.
       - name: unpaid_over_90_ratio
-        description: Same share, counting only what is more than 90 days late.
+        description: >
+          Same share, counting only what is more than 90 days late. Also empty when the issuer left
+          the bands by days late blank.
       - name: is_on_alert
         description: The share over 90 days is above the limit. Empty when there is no share.
       - name: bands_match_total

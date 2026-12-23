@@ -4,6 +4,10 @@ profile: monitor
 vars:
   # Share of the portfolio unpaid for more than 90 days. See docs/decisions.md.
   alert_limit: 0.10
+  # A portfolio (unpaid + not due) is not believed above this amount, in BRL, or above this many
+  # times every other figure it can be compared with.
+  largest_portfolio: 10000000000
+  portfolio_tolerance: 5
 flags:
   send_anonymous_usage_stats: false
 # Folders keep dbt's usual names. Schemas follow the medallion layers: bronze is loaded by

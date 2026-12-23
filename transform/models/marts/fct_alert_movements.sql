@@ -4,7 +4,7 @@
 --   returned          over it again after a month without a usable report, same alert
 --   first_seen        over it in the first usable report, so the real start is unknown
 --   left              back at or under the limit
---   no_usable_report  was on alert, and this month has no report or no portfolio to measure
+--   no_usable_report  was on alert, and this month has no report or no ratio in it
 -- alert_started_month is the first report over the limit in the same alert.
 with reports as (
     select
