@@ -85,7 +85,7 @@ function change(now, before, format) {
   return L.vs(same ? "" : (now > before ? "+" : "−") + size, monthName(shift(state.month, -1)));
 }
 function table(id, columns, rows, initial, pick) {
-  const box = $(id), order = state.sort[id] || initial, column = columns.find(c => c.key === order.key), keep = box.scrollTop;
+  const box = $(id), order = [state.sort[id], initial].find(o => columns.some(c => c.key === o?.key)), column = columns.find(c => c.key === order.key), keep = box.scrollTop;
   if (!rows.length) { box.replaceChildren(h("p", { class: "empty" }, L.empty)); return; }
   const value = column.sort || (r => r[column.key]);
   const sorted = rows.toSorted((a, b) => { const x = value(a), y = value(b); if (x == null || y == null) return (x == null) - (y == null); return (typeof x === "string" ? x.localeCompare(y, L.loc) : x - y) * (order.down ? -1 : 1); });
@@ -103,15 +103,15 @@ function chart(id, months, series, format, label, height) {
   const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step), n = months.length, m = { t: 10, r: 14, b: 24, l: 46 };
   const x = i => m.l + (W - m.l - m.r) * i / (n - 1), y = v => H - m.b - (H - m.t - m.b) * v / max;
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label, tabindex: "0" });
-  for (const t of ticks) svg.append(s("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t ? "var(--grid)" : "var(--axis)" }), s("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, format === num ? num(t) : pct(t, step < .01 ? 1 : 0)));
+  for (const t of ticks) svg.append(s("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t ? "var(--grid)" : "var(--axis)" }), s("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, format === num ? num(t) : pct(t, Number.isInteger(+(100 * step).toFixed(6)) ? 0 : 1)));
   months.forEach((mo, i) => { if (mo.endsWith("-01")) svg.append(s("text", { x: x(i), y: H - 5, "text-anchor": "middle" }, mo.slice(0, 4))); });
   const chosen = months.indexOf(state.month);
   if (chosen >= 0) svg.append(s("line", { x1: x(chosen), x2: x(chosen), y1: m.t, y2: H - m.b, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
   for (const line of series) {
     let d = "", pen = false;
     line.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; });
-    svg.append(s("path", { d, fill: "none", stroke: line.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
-    if (chosen >= 0 && line.values[chosen] != null) svg.append(s("circle", { cx: x(chosen), cy: y(line.values[chosen]), r: 4.5, fill: line.color, stroke: "var(--card)", "stroke-width": 2 }));
+    svg.append(s("path", { d, fill: "none", stroke: line.color, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    if (chosen >= 0 && line.values[chosen] != null) svg.append(s("circle", { cx: x(chosen), cy: y(line.values[chosen]), r: 5.5, fill: line.color, stroke: "var(--page)", "stroke-width": 2 }));
   }
   const hair = s("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-2)", visibility: "hidden" }), tip = h("div", { class: "tip" });
   svg.append(hair, s("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: "transparent" }));
@@ -139,18 +139,21 @@ const COL = {
   amount: () => ({ key: "amount", label: L.col.amount, show: r => r.amount == null ? "" : num(r.amount, 1) }),
   share: d => ({ key: "share", label: L.col.share, show: r => pct(r.share, d) })
 };
+/* On a phone the code and the other text go under the issuer's name, so that the figures fit. */
+const phone = () => innerWidth <= 640;
+const slim = (columns, note) => !phone() ? columns : [{ ...COL.issuer(), show: r => { const d = document.createDocumentFragment(); d.append(r.name, h("small", {}, `${r.code} · ${note(r)}`)); return d; } }, ...columns.filter(c => c.key === "amount" || c.key === "share")];
 const recent = () => D.months.filter(m => m >= FROM);
 const BY_AMOUNT = { key: "amount", down: true };
 function drawAlerts() {
-  const m = state.month, rows = alertsOf(m), on = onAlert(rows), count = (...k) => num(rows.filter(r => k.includes(r.move)).length), money = v => `R$ ${num(v / 1000, 1)} ${L.bn}`;
+  const m = state.month, rows = alertsOf(m), on = onAlert(rows), count = (...k) => num(rows.filter(r => k.includes(r.move)).length), money = v => `R$\u00a0${num(v / 1000, 1)}\u00a0${L.bn}`;
   const last = shift(m, -1), known = D.months.includes(last), before = known ? onAlert(alertsOf(last)) : null, k = L.kpi, total = sum(on, r => r.amount);
   tiles("tiles-alerts", [
     [num(on.length), k.on, change(on.length, before?.length, num)], [count(0), k.entered], [count(2, 3), k.back], [count(4), k.under], [count(5), k.still], [count(6), k.none],
     [money(total), k.amount, change(total, before && sum(before, r => r.amount), money)]
   ]);
   const series = (state.type ? [state.type] : ["CRA", "CRI"]).map(t => ({ name: t, color: COLORS[t], values: recent().map(mo => D.byMonth[mo].alerts.filter(a => a.move < ON && a.type === t).length) }));
-  chart("c-count", recent(), series, num, L.hCount, 210); legend("l-count", series);
-  const cols = [COL.code(), COL.issuer(), COL.move(), COL.amount(), COL.share(0)];
+  chart("c-count", recent(), series, num, L.hCount, 300); legend("l-count", series);
+  const cols = slim([COL.code(), COL.issuer(), COL.move(), COL.amount(), COL.share(0)], r => L.move[r.move]);
   table("t-in", cols, on.filter(r => r.move !== 1), BY_AMOUNT); table("t-out", cols, rows.filter(r => r.move >= ON), BY_AMOUNT);
 }
 function drawIssuers() {
@@ -168,9 +171,10 @@ function drawIssuers() {
   ], rows, { key: "on", down: true }, r => r.issuer === state.issuer);
   const all = { name: L.everyone, color: "var(--mute)", values: recent().map(mo => shareOf(mo)) };
   const series = state.issuer == null ? [all] : [all, { name: D.names[state.issuer], color: "var(--cra)", values: recent().map(mo => shareOf(mo, state.issuer)) }];
-  chart("c-share", recent(), series, pct, L.hShare, 210); legend("l-share", series.toReversed());
+  chart("c-share", recent(), series, pct, L.hShare, 250); legend("l-share", series.toReversed());
   $("clear").hidden = state.issuer == null; if (state.issuer != null) $("clear").textContent = L.clear(D.names[state.issuer]);
-  table("t-issues", [COL.code(), COL.issuer(), { key: "since", label: L.col.since, show: r => (r.known ? "" : "≤ ") + r.since, cls: "code" }, COL.amount(), COL.share(0)], on.filter(r => state.issuer == null || r.issuer === state.issuer), BY_AMOUNT);
+  const since = r => (r.known ? "" : "≤\u00a0") + r.since;
+  table("t-issues", slim([COL.code(), COL.issuer(), { key: "since", label: L.col.since, show: since, cls: "code" }, COL.amount(), COL.share(0)], r => `${L.col.since} ${since(r)}`), on.filter(r => state.issuer == null || r.issuer === state.issuer), BY_AMOUNT);
 }
 function draw() {
   L = TEXT[state.lang]; const root = document.documentElement, m = state.month, tab = +(state.tab === "issuers");
