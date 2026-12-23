@@ -258,6 +258,21 @@
       "source": "gone",
       "target": "arrived",
       "type": "NoFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi7",
+      "type": "NoFilter"
     }
   ]
 }

@@ -57,7 +57,8 @@ models:
       - name: status
         description: >
           below_limit, open, ratio_unavailable (still reporting, but with no usable portfolio) or
-          stopped_reporting (no report in more than three months). Only below_limit is a recovery.
+          stopped_reporting (no report in more than three months). In fct_alert_movements, still_unpaid
+          marks the below_limit ones with more than the limit unpaid when any delay is counted.
         data_tests:
           - accepted_values:
               arguments: {values: [below_limit, open, ratio_unavailable, stopped_reporting]}
@@ -73,7 +74,8 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [entered, stayed, returned, first_seen, left, no_usable_report]
+                values:
+                  [entered, stayed, returned, first_seen, left, still_unpaid, no_usable_report]
       - name: alert_started_month
         description: First report over the limit in the same alert, even if it was interrupted.
         data_tests: [not_null]
