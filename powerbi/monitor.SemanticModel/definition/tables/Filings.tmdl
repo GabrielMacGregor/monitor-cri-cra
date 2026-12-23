@@ -111,13 +111,36 @@ table Filings
 		formatString: #,0
 		displayFolder: Tables
 
+	/// Unusable reports that show late payment in another field. The days late are unknown, so they are
+	/// not alerts.
+	measure 'Unusable with late sign' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Reports filed] ),
+			        CALCULATE (
+			            COUNTROWS ( Filings ),
+			            REMOVEFILTERS ( 'Month' ),
+			            'Month'[Month] = ChosenMonth,
+			            KEEPFILTERS ( Filings[Status] IN { "No usable figure" } ),
+			            KEEPFILTERS ( Filings[Late sign] IN { "Yes" } )
+			        ) + 0
+			    )
+		formatString: #,0
+		displayFolder: Tables
+
 	/// Subtitle of the issuers page.
 	measure 'Issuers page note' =
 			FORMAT ( [Selected month], "mmmm yyyy", "en-US" ) & ": "
+			    & FORMAT ( [Usable reports], "#,0", "en-US" ) & " of "
 			    & FORMAT ( [Reports filed], "#,0", "en-US" ) & " "
-			    & SELECTEDVALUE ( Certificate[Type], "CRI and CRA" ) & " reports, "
-			    & FORMAT ( [Usable reports], "#,0", "en-US" )
-			    & " with a usable figure. Shares count issues, not amounts."
+			    & SELECTEDVALUE ( Certificate[Type], "CRI and CRA" ) & " reports have a usable figure."
+			    & IF (
+			        [Unusable reports] > 0,
+			        " Of the other " & FORMAT ( [Unusable reports], "#,0", "en-US" ) & ", "
+			            & FORMAT ( [Unusable with late sign], "#,0", "en-US" )
+			            & " show signs of late payment."
+			    )
 
 	column 'Certificate key'
 		dataType: string
@@ -144,6 +167,12 @@ table Filings
 		summarizeBy: none
 		sourceColumn: Status
 
+	/// Yes when the balance sheet has overdue receivables or a class is reported as in arrears.
+	column 'Late sign'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Late sign
+
 	partition Filings = m
 		mode: import
 		source =
@@ -155,7 +184,13 @@ table Filings
 				        each if [is_on_alert] = null then "No usable figure" else if [is_on_alert] then "On alert" else "Not on alert",
 				        type text
 				    ),
-				    Kept = Table.SelectColumns(Labelled, {"certificate_key", "reference_month", "issuer_cnpj", "Status"}),
+				    Signed = Table.AddColumn(
+				        Labelled,
+				        "Late sign",
+				        each if ([balance_overdue_amount] ?? 0) > 0 or ([has_late_class] ?? false) then "Yes" else "No",
+				        type text
+				    ),
+				    Kept = Table.SelectColumns(Signed, {"certificate_key", "reference_month", "issuer_cnpj", "Status", "Late sign"}),
 				    Renamed = Table.RenameColumns(
 				        Kept,
 				        {
