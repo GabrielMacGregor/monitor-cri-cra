@@ -6,14 +6,16 @@ vars:
   alert_limit: 0.10
 flags:
   send_anonymous_usage_stats: false
+# Folders keep dbt's usual names. Schemas follow the medallion layers: bronze is loaded by
+# monitor.load, staging and intermediate are silver, and marts are gold.
 models:
   monitor:
     staging:
       +materialized: view
-      +schema: staging
+      +schema: silver
     intermediate:
       +materialized: table
-      +schema: intermediate
+      +schema: silver
     marts:
       +materialized: table
-      +schema: marts
+      +schema: gold

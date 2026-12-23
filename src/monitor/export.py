@@ -27,15 +27,15 @@ def export(database: Path, target: Path) -> dict[str, int]:
         for table in TABLES:
             path = (target / f"{table}.parquet").as_posix()
             replace = f"replace ({casts(db, table)})" if casts(db, table) else ""
-            db.execute(f"copy (select * {replace} from marts.{table}) to '{path}' (format parquet)")
-            counts[table] = db.execute(f"select count(*) from marts.{table}").fetchone()[0]
+            db.execute(f"copy (select * {replace} from gold.{table}) to '{path}' (format parquet)")
+            counts[table] = db.execute(f"select count(*) from gold.{table}").fetchone()[0]
     return counts
 
 
 def casts(db: duckdb.DuckDBPyConnection, table: str) -> str:
     """Decimals become doubles, which Power Query reads without extra type handling."""
     columns = db.execute(
-        "select column_name from information_schema.columns where table_schema = 'marts' "
+        "select column_name from information_schema.columns where table_schema = 'gold' "
         "and table_name = ? and data_type like 'DECIMAL%'",
         [table],
     ).fetchall()
