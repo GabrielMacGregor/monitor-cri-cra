@@ -507,7 +507,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Last report on alert, in R$ million. No usable report is not a recovery'"
+                  "Value": "'Last report on alert, in R$ million. Leaving is not always a recovery'"
                 }
               }
             },

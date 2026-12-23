@@ -50,7 +50,8 @@ table Movements
 			    ) + 0
 		formatString: #,0
 
-	/// No more than 10% of the portfolio is unpaid, whatever the delay.
+	/// No more than 10% of the portfolio is unpaid, whatever the delay, according to the receivables
+	/// table. Other fields can still show late payment.
 	measure 'Back under limit' =
 			VAR ChosenMonth = [Selected month]
 			RETURN
