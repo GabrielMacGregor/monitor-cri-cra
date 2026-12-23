@@ -144,6 +144,36 @@ table Movements
 		formatString: 0%;-0%;0%
 		displayFolder: Tables
 
+	/// R$ million unpaid for over 90 days, for issues on alert.
+	measure 'Alert amount' = [Unpaid over 90 days in alert]
+		formatString: #,0,,.0
+		displayFolder: Tables
+
+	measure 'Alert share' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        MAX ( Movements[Share over 90 days] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered", "Stayed", "Returned", "First seen" } )
+			    )
+		formatString: 0%;-0%;0%
+		displayFolder: Tables
+
+	/// First report over the limit in the current alert. The real start may be earlier.
+	measure 'On alert since' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        MAX ( Movements[Alert start] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered", "Stayed", "Returned", "First seen" } )
+			    )
+		formatString: mmm yyyy
+		displayFolder: Tables
+
 	/// Subtitle of the alerts page.
 	measure 'Page note' =
 			VAR ChosenMonth = [Selected month]
@@ -182,6 +212,13 @@ table Movements
 		summarizeBy: none
 		sourceColumn: Movement
 
+	column 'Alert start'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: Alert start
+
 	column 'Unpaid over 90 days'
 		dataType: double
 		isHidden
@@ -217,6 +254,7 @@ table Movements
 				            {"reference_month", "Month"},
 				            {"issuer_cnpj", "Issuer CNPJ"},
 				            {"movement", "Movement"},
+				            {"alert_started_month", "Alert start"},
 				            {"unpaid_over_90", "Unpaid over 90 days"},
 				            {"unpaid_over_90_ratio", "Share over 90 days"}
 				        }
