@@ -5,6 +5,7 @@
 --   first_seen        over it in the first usable report, so the real start is unknown
 --   left              back at or under the limit
 --   no_usable_report  was on alert, and this month has no report or no portfolio to measure
+-- alert_started_month is the first report over the limit in the same alert.
 with reports as (
     select
         certificate_key,
@@ -25,19 +26,20 @@ present as (
         now.reference_month,
         case
             when before.certificate_key is not null then 'stayed'
-            when alerts.certificate_key is null then 'returned'
+            when alerts.started_month < now.reference_month then 'returned'
             when alerts.start_is_known then 'entered'
             else 'first_seen'
         end as movement,
+        alerts.started_month as alert_started_month,
         now.unpaid_over_90,
         now.unpaid_over_90_ratio
     from on_alert as now
+    inner join {{ ref('fct_alerts') }} as alerts
+        on alerts.certificate_key = now.certificate_key
+        and now.reference_month between alerts.started_month and alerts.last_alert_month
     left join on_alert as before
         on before.certificate_key = now.certificate_key
         and before.reference_month = now.reference_month - interval 1 month
-    left join {{ ref('fct_alerts') }} as alerts
-        on alerts.certificate_key = now.certificate_key
-        and alerts.started_month = now.reference_month
 ),
 
 gone as (
@@ -45,12 +47,16 @@ gone as (
         before.certificate_key,
         months.reference_month,
         case when now.is_on_alert is null then 'no_usable_report' else 'left' end as movement,
+        alerts.started_month as alert_started_month,
         -- Last known figures, from the month before.
         before.unpaid_over_90,
         before.unpaid_over_90_ratio
     from on_alert as before
     inner join {{ ref('dim_month') }} as months
         on months.reference_month = before.reference_month + interval 1 month
+    inner join {{ ref('fct_alerts') }} as alerts
+        on alerts.certificate_key = before.certificate_key
+        and before.reference_month between alerts.started_month and alerts.last_alert_month
     left join reports as now
         on now.certificate_key = before.certificate_key
         and now.reference_month = months.reference_month
@@ -62,6 +68,7 @@ select
     moves.reference_month,
     issuers.issuer_cnpj,
     moves.movement,
+    moves.alert_started_month,
     moves.unpaid_over_90,
     moves.unpaid_over_90_ratio
 from (select * from present union all select * from gone) as moves

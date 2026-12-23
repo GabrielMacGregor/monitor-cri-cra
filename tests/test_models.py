@@ -217,6 +217,18 @@ def test_movements_say_what_happened_to_each_alert(query):
     ]
 
 
+def test_movements_keep_the_start_of_the_alert_across_a_gap(query):
+    def starts(code):
+        rows = query(
+            "select month(alert_started_month) from marts.fct_alert_movements "
+            f"where certificate_key = 'CRI-{code}' order by reference_month"
+        )
+        return [month for (month,) in rows]
+
+    assert starts("SKIPPED") == [6, 6, 6, 6]
+    assert starts("AGAIN") == [6, 6, 8, 8, 8]
+
+
 def test_partial_month_is_not_the_latest_complete_one(query):
     rows = query(
         "select month(reference_month), is_complete, is_latest_complete from marts.dim_month"
