@@ -158,6 +158,106 @@
       "source": "gone",
       "target": "note",
       "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "slicer_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "slicer_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "kpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "trend",
+      "type": "NoFilter"
+    },
+    {
+      "source": "arrived",
+      "target": "gone",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "slicer_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "slicer_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "kpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "trend",
+      "type": "NoFilter"
+    },
+    {
+      "source": "gone",
+      "target": "arrived",
+      "type": "NoFilter"
     }
   ]
 }
