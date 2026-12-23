@@ -10,7 +10,7 @@ select
     Versao::int as version,
     _collected_at as collected_at,
     {{ columns }}
-from {{ source('raw', dataset ~ '_' ~ table) }}
+from {{ source('bronze', dataset ~ '_' ~ table) }}
 {% if one_row_per_report %}
 qualify row_number() over (
     partition by issuer_cnpj, certificate_code, reference_month, version, collected_at
