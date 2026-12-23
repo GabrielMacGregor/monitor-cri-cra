@@ -42,3 +42,27 @@ replaces a report after the first collection.
 - One CRI report has bands that do not add up to its own total (`bands_match_total`).
 - Reports without a usable certificate code are left out.
 - The total value of an issue is not used yet: one CRA was filed as BRL 340 billion.
+
+## An alert is more than 10% of the portfolio unpaid for over 90 days
+
+Four rules were compared by what happened six months after an issue crossed each limit, for
+crossings between the start of each series and April 2026:
+
+| Rule | Crossings | More than 5% unpaid | 5% or less unpaid | No usable report |
+|---|---|---|---|---|
+| Any delay, above 5% | 751 | 52% | 33% | 15% |
+| Any delay, above 10% | 673 | 54% | 30% | 16% |
+| Over 90 days, above 5% | 555 | 63% | 24% | 13% |
+| **Over 90 days, above 10%** | **478** | **67%** | **18%** | **15%** |
+
+The chosen rule is the one most often followed by lasting delays. The cost is a later warning. The
+limit is the `alert_limit` variable in `transform/dbt_project.yml`.
+
+How to read `fct_alerts`:
+
+- Only `below_limit` means the share went back down. An issue that stops reporting or is left
+  without a portfolio has its own status, because neither shows that the debt was paid.
+- One in five alerts is gone in the next report. `is_confirmed` marks those that lasted longer.
+- `start_is_known` is false when the first usable report was already over the limit, so the real
+  start may be earlier.
+- An alert describes what the issuer reported. It is not a default, a rating or investment advice.

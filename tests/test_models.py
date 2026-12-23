@@ -18,7 +18,7 @@ BANDS = (
 ).split()
 
 
-def report(code, unpaid, version=1, month="2026-09-01", issuer="1", not_due="900"):
+def report(code, unpaid, version=1, month="2026-09-01", issuer="1", not_due="900", over_90=False):
     return {
         "Codigo_Identificacao_Certificado": code,
         "Data_Referencia": month,
@@ -32,13 +32,17 @@ def report(code, unpaid, version=1, month="2026-09-01", issuer="1", not_due="900
         "Tipo_Lastro": "Créditos",
         "A_Vencer": not_due,
         "Nao_Pagos": unpaid,
-        "Nao_Pagos_Ate30Dias": unpaid,
-        **{f"Nao_Pagos_{b}": "" if unpaid == "" else "0" for b in BANDS[1:]},
+        **{f"Nao_Pagos_{b}": "" if unpaid == "" else "0" for b in BANDS},
+        f"Nao_Pagos_{'91a120Dias' if over_90 else 'Ate30Dias'}": unpaid,
         "Creditos_Vencidos": unpaid,
         "Valor_Atualizado_Emissao": "1000",
         "Classe": "Sênior",
         "Situacao": "Adimplente",
     }
+
+
+def late(code, month, unpaid, not_due="900"):
+    return report(code, unpaid, month=f"2026-{month:02}-01", not_due=not_due, over_90=True)
 
 
 def save(folder, dataset, run_id, rows):
@@ -65,6 +69,12 @@ def query(tmp_path_factory):
         report("TWICE", "5"),
         report("TWICE", "7"),
         report("SHARED", "0"),
+        *[late("ENDED", month, unpaid) for month, unpaid in [(5, 0), (6, 300), (7, 600), (8, 0)]],
+        *[late("AGAIN", month, unpaid) for month, unpaid in [(6, 300), (7, 0), (8, 300), (9, 300)]],
+        late("ATLIMIT", 9, 100),
+        late("GONE", 1, 300),
+        late("EMPTIED", 8, 300),
+        late("EMPTIED", 9, 0, not_due="0"),
     ]
     for run_id, restated, silent in zip(RUNS, [("0", 1), ("50", 2), ("50", 2)], "121", strict=True):
         changing = [report("RESTATED", *restated), report("SILENT", silent)]
@@ -133,3 +143,34 @@ def test_last_line_wins_when_a_report_is_repeated(query):
 def test_same_code_in_cri_and_cra_is_two_certificates(query):
     assert delinquency(query, "CRI-SHARED", "unpaid_amount") == [(0,)]
     assert delinquency(query, "CRA-SHARED", "unpaid_amount") == [(100,)]
+
+
+def alerts(query, code):
+    return query(
+        "select month(started_month), start_is_known, months_on_alert, is_confirmed, status "
+        f"from marts.fct_alerts where certificate_key = 'CRI-{code}' order by alert_number"
+    )
+
+
+def test_alert_runs_from_the_first_report_over_the_limit_until_it_drops(query):
+    assert alerts(query, "ENDED") == [(6, True, 2, True, "below_limit")]
+    sql = "select month(ended_month), peak_ratio, last_ratio from marts.fct_alerts"
+    assert query(f"{sql} where certificate_key = 'CRI-ENDED'") == [(8, 0.4, 0.4)]
+
+
+def test_relapse_is_a_second_alert_and_an_unseen_start_is_marked(query):
+    assert alerts(query, "AGAIN") == [
+        (6, False, 1, False, "below_limit"),
+        (8, True, 2, True, "open"),
+    ]
+
+
+def test_exactly_at_the_limit_or_recently_late_is_not_an_alert(query):
+    assert alerts(query, "ATLIMIT") == []
+    assert delinquency(query, "CRI-ATLIMIT", "unpaid_over_90_ratio") == [(0.1,)]
+    assert delinquency(query, "CRI-TWICE", "is_on_alert") == [(False,)]
+
+
+def test_silence_is_not_reported_as_recovery(query):
+    assert alerts(query, "GONE") == [(1, False, 1, False, "stopped_reporting")]
+    assert alerts(query, "EMPTIED") == [(8, False, 1, False, "ratio_unavailable")]

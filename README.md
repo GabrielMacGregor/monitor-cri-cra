@@ -39,15 +39,18 @@ committed only after they are uploaded.
 graph LR
     A["CVM files"] --> B["Bronze: every version"] --> C["Staging: typed, CRI + CRA"]
     C --> D["Report revisions"] --> E["fct_delinquency"]
+    E --> H["fct_alerts"]
     D --> F["fct_restatements"]
     D --> G["dim_certificate, dim_issuer"]
 ```
 
 - `fct_delinquency`: unpaid receivables by days late, per certificate and month.
+- `fct_alerts`: periods with more than 10% of the portfolio unpaid for over 90 days, and how each
+  one ended.
 - `fct_restatements`: what a report said before and after each correction. It starts empty and
   fills up as CVM replaces reports.
 
-The reasoning behind the keys, the signal and the exclusions is in
+The reasoning behind the keys, the signal, the alert rule and the exclusions is in
 [docs/decisions.md](docs/decisions.md).
 
 ## Run it
