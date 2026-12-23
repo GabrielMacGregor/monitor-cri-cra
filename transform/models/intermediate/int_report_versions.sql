@@ -3,12 +3,16 @@
 -- figures changed without a new version number, and figures changed back.
 {% set tracked = [
     'version', 'submitted_on', 'unpaid_amount', 'not_due_amount', 'balance_overdue_amount',
-    'issue_value', 'unpaid_1_30', 'unpaid_31_60', 'unpaid_61_90', 'unpaid_91_120',
-    'unpaid_121_150', 'unpaid_151_180', 'unpaid_181_360', 'unpaid_over_360'
+    'issue_value', 'total_assets_amount', 'balance_receivables_amount', 'paid_in_amount',
+    'unpaid_1_30', 'unpaid_31_60', 'unpaid_61_90', 'unpaid_91_120', 'unpaid_121_150',
+    'unpaid_151_180', 'unpaid_181_360', 'unpaid_over_360'
 ] %}
 
-with class_status as (
-    select {{ report_key() }}, bool_or(is_late) as has_late_class
+with class_totals as (
+    select
+        {{ report_key() }},
+        bool_or(is_late) as has_late_class,
+        sum(paid_in_amount) as paid_in_amount
     from {{ ref('stg_classes') }}
     group by all
 ),
@@ -21,7 +25,7 @@ joined as (
     from {{ ref('stg_reports') }}
     left join {{ ref('stg_receivables') }} using ({{ report_key() }})
     left join {{ ref('stg_balance') }} using ({{ report_key() }})
-    left join class_status using ({{ report_key() }})
+    left join class_totals using ({{ report_key() }})
     where length(certificate_code) > 1 -- a few reports have no usable code
     qualify row_number() over (
         partition by certificate_key, reference_month, collected_at order by version desc

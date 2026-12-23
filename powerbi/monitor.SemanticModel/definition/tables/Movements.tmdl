@@ -61,7 +61,7 @@ table Movements
 			    ) + 0
 		formatString: #,0
 
-	/// Was on alert and sent no report, or one without a portfolio. Not a recovery.
+	/// Was on alert and sent no report, or one without a usable portfolio. Not a recovery.
 	measure 'No usable report' =
 			VAR ChosenMonth = [Selected month]
 			RETURN

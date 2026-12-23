@@ -37,11 +37,58 @@ replaces a report after the first collection.
 
 ## Bad figures are marked, not fixed
 
-- The unpaid ratio is empty when an amount is negative or there is no portfolio. Showing 0% would
-  read as "everything is paid".
+- The unpaid ratio is empty when an amount is missing or negative, when there is no portfolio, or
+  when the portfolio is implausible (next section). Showing 0% would read as "everything is paid".
+  `no_ratio_reason` says which one it was, and the amounts stay as reported.
 - One CRI report has bands that do not add up to its own total (`bands_match_total`).
 - Reports without a usable certificate code are left out.
-- The total value of an issue is not used yet: one CRA was filed as BRL 340 billion.
+- The total value of an issue is only used to check the portfolio, together with other figures: one
+  CRA was filed as BRL 340 billion.
+
+## A portfolio nothing else supports is implausible
+
+The ratios divide by the portfolio (unpaid plus not yet due). In 50 reports of 42 certificates it is
+above BRL 10 billion, up to BRL 1,109 billion, while the largest believable one is BRL 3.9 billion.
+Most are Opea certificates in August 2025, all at about BRL 435 billion, and two of them repeated
+the figure until December. The ratio falls to about zero, so alerts ended and started again for no
+reason.
+
+The options were compared on every report with a ratio. "Supported" counts the marked reports in
+which another figure (assets, receivables on the balance sheet, issue value, amount paid in or the
+certificate's median portfolio) is at least half of the portfolio, so it is probably right. "False
+exits" are the alerts that ended only because of a portfolio marked by the chosen rule.
+
+| Marked when the portfolio is | Reports | Supported | On alert | False exits avoided |
+|---|---|---|---|---|
+| Above BRL 10 billion | 50 | 1 | 0 | 16 of 18 |
+| Above 5x the certificate's median | 1,365 | 1,292 | 198 | 18 |
+| Above 5x the balance sheet and issue value | 291 | 221 | 95 | 18 |
+| Above 5x every other figure in the report | 82 | 14 | 1 | 18 |
+| Above 3x all of those and the median | 82 | 0 | 1 | 18 |
+| Above 5x all of those and the median | 66 | 0 | 0 | 18 |
+| Above 10x all of those and the median | 60 | 0 | 0 | 17 |
+| **Above BRL 10 billion, or 5x all of those and the median** | **68** | **1** | **0** | **18** |
+
+- History alone fails because portfolios do change size, and some certificates were filed in the
+  wrong unit for months, which makes the median the wrong figure.
+- The report alone fails because the balance sheet is often left near zero, mostly in the last
+  reports of an issue.
+- The fixed limit alone misses 18 reports, such as BRL 6.2 billion for a certificate of BRL 120
+  million, and BRL 204 million for one of BRL 4 million that was fully unpaid.
+- The fixed limit is still needed for two reports whose other figures are also absurd:
+  `CRA-BRLSECCRA083` in August 2026 (BRL 340 billion on the balance sheet) and `CRI-BRAPCSCRIEM7` in
+  August 2022 (BRL 268 billion paid in, the one "supported" report).
+- Five times falls in a gap: below the fixed limit, no report is between 4.6 and 6.7 times. Closer
+  figures can come from a different way of valuing the same receivables.
+
+What the rule misses: errors under five times (`CRI-16E0124944` in March 2025, 3.6 times, still
+leaves and re-enters), and errors repeated in the balance sheet below BRL 10 billion
+(`CRI-BRAPCSCRIHS7` in April 2025). The median uses all known months, so a new report can change the
+mark of an old one.
+
+An alert goes on through a marked month. `fct_alert_movements` shows `no_usable_report` and, if the
+next usable report is still over the limit, `returned`. The limits are `largest_portfolio` and
+`portfolio_tolerance` in `transform/dbt_project.yml`.
 
 ## An alert is more than 10% of the portfolio unpaid for over 90 days
 
@@ -50,10 +97,10 @@ crossings between the start of each series and April 2026:
 
 | Rule | Crossings | More than 5% unpaid | 5% or less unpaid | No usable report |
 |---|---|---|---|---|
-| Any delay, above 5% | 751 | 52% | 33% | 15% |
-| Any delay, above 10% | 673 | 54% | 30% | 16% |
-| Over 90 days, above 5% | 555 | 63% | 24% | 13% |
-| **Over 90 days, above 10%** | **478** | **67%** | **18%** | **15%** |
+| Any delay, above 5% | 730 | 51% | 34% | 15% |
+| Any delay, above 10% | 654 | 54% | 31% | 16% |
+| Over 90 days, above 5% | 537 | 63% | 24% | 13% |
+| **Over 90 days, above 10%** | **463** | **67%** | **19%** | **15%** |
 
 The chosen rule is the one most often followed by lasting delays. The cost is a later warning. The
 limit is the `alert_limit` variable in `transform/dbt_project.yml`.
@@ -83,8 +130,8 @@ Issuers spell their own name in several ways, so the page uses the most common s
 12 months. Three typos of "Securitizadora" and one of "S.A." are corrected in `dim_issuer`.
 
 In the list of issues on alert, "≤ 2022-07" means that the first usable report was already over the
-limit, so the alert may have started earlier. In October 2026 that is the case for 21 of the 202
-alerts, and 17 of those start in July 2022, the first month of the CRI series.
+limit, so the alert may have started earlier. In October 2026 that is the case for 24 of the 202
+alerts, and 19 of those start in July 2022, the first month of the CRI series.
 
 ## Issuers are compared by number of issues, not by amount
 
