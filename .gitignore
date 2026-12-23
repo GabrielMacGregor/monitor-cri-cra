@@ -11,3 +11,4 @@ logs/
 data/dashboard/
 powerbi/**/.pbi/
 site/dashboard/data.json
+site/dashboard/latest.json

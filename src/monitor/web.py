@@ -2,6 +2,8 @@
 
 Usage: python -m monitor.web      # data/dashboard/*.parquet -> site/dashboard/data.json
 
+It also writes latest.json beside it: the story page reads it to tell readers about newer months.
+
 The page applies the same rules as the measures in powerbi/. Issue names stay out because many of
 them name the debtor; issues are identified by code.
 """
@@ -109,6 +111,8 @@ def main() -> int:
     data = build(args.tables, last_check(args.manifest))
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     args.target.write_text(text, encoding="utf-8", newline="\n")
+    latest = json.dumps({"latest": data["latest"]})
+    args.target.with_name("latest.json").write_text(latest, encoding="utf-8", newline="\n")
     print(f"{len(data['months'])} months to {data['latest']}, {len(data['alerts']):,} alert rows")
     return 0
 

@@ -34,6 +34,7 @@ h2{font-size:clamp(2.2rem,5vw,3.9rem);line-height:.98}
 p{margin:0 0 1.2rem;text-wrap:pretty}
 .lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:1rem 4rem;align-items:end;padding-bottom:clamp(1.8rem,3.4vw,2.8rem)}
 .dek{font-size:clamp(1.2rem,1.9vw,1.5rem);line-height:1.4;margin:0}
+.newer{background:#f4d568;color:#1f1a08;font:400 1rem/1.5 var(--sans);padding:.9rem 1.1rem;border-radius:4px;margin:0 0 clamp(1.8rem,3.4vw,2.8rem)}.newer[hidden]{display:none}.newer a{color:inherit;font-weight:700}
 .by{font:400 .9375rem/1.5 var(--sans);color:var(--ink-2);margin:0}
 figure{margin:0;font-family:var(--sans)}
 figcaption{margin-bottom:1rem}
@@ -130,6 +131,7 @@ footer p{font:400 1rem/1.6 var(--sans);color:var(--ink-2);margin:0}
     <div><p class="dek" lang="pt">A parcela de títulos do agronegócio com atraso grave quase dobrou em dois anos e alcançou a dos títulos imobiliários. Mas um dos saltos dessa curva não é o que parece.</p><p class="dek" lang="en">The share of agribusiness securities in serious arrears almost doubled in two years and caught up with real estate. But one of the jumps in that curve is not what it seems.</p></div>
     <div><p class="by" lang="pt">Gabriel Mac Gregor · Dezembro de 2026 · Relatórios de outubro de 2026, coletados da CVM em 23 de dezembro</p><p class="by" lang="en">Gabriel Mac Gregor · December 2026 · October 2026 reports, collected from the CVM on 23 December</p></div>
   </div>
+  <p class="newer" id="newer" hidden><span lang="pt">Esta reportagem é um retrato de <span data-month="story"></span>. Já há dados de <span data-month="latest"></span>: <a href="dashboard/?lang=pt">veja no painel</a>.</span><span lang="en">This story is a snapshot of <span data-month="story"></span>. Data for <span data-month="latest"></span> is already out: <a href="dashboard/?lang=en">see the dashboard</a>.</span></p>
   <figure>
     <figcaption><div><strong lang="pt">Cada talhão é uma emissão de CRA. Os secos estão em alerta.</strong><strong lang="en">Each plot is one CRA issue. The dry ones are on alert.</strong><span lang="pt">578 emissões em outubro de 2026. A parte seca é a parcela da carteira vencida há mais de 90 dias.</span><span lang="en">578 issues in October 2026. The dry part is the share of the portfolio more than 90 days overdue.</span></div><ul class="legend" id="field-legend"></ul></figcaption>
     <div id="field"></div>
@@ -492,6 +494,13 @@ let saved; try { saved = localStorage.getItem("lang"); } catch {}
 const asked = new URLSearchParams(location.search).get("lang") || saved;
 setLang(T[asked] ? asked : "pt");
 document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set, true)));
+/* The dashboard follows each collection and this page does not, so say when newer months exist. */
+fetch("dashboard/latest.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || !/^\d{4}-\d\d$/.test(d.latest) || d.latest <= F.month) return;
+  const months = {story:F.month, latest:d.latest};
+  $("newer").querySelectorAll("[data-month]").forEach(e => { e.textContent = new Date(months[e.dataset.month] + "-15T12:00:00Z").toLocaleDateString(T[e.parentElement.lang].loc, {month:"long", year:"numeric", timeZone:"UTC"}); });
+  $("newer").hidden = false;
+}).catch(() => {});
 const steps = [...document.querySelectorAll(".step")];
 const watch = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
