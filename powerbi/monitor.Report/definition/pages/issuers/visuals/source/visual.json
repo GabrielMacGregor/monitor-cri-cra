@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Source: CVM open data (ODbL). Figures as reported by issuers. An alert is not a default, a rating or investment advice.",
+                    "value": "Source: CVM open data (ODbL). Figures as reported by issuers. Shares count issues, not amounts. An alert is not a default, a rating or investment advice.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

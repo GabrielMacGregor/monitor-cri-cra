@@ -143,6 +143,10 @@ dozens of certificates were filed with about BRL 435 billion each.
 - **Reports without a usable figure have their own column.** They stay out of the share, and an issuer
   with many of them has a share that says less: 60 of the 111 reports of one issuer in October 2026
   have no portfolio.
+- **An unusable report can still show late payment.** In October 2026, 66 of the 233 have overdue
+  receivables on the balance sheet or a class in arrears: 28%, against 10% of the usable reports that
+  are not on alert. The page counts them under "Late sign". They are not alerts, because neither
+  field says whether the delay is over 90 days.
 - **The list is sorted by issues on alert, not by share.** One issuer has three alerts in
   three usable reports. That is 100%, but says little next to an issuer with hundreds of reports.
 - **An issue counts for the issuer that filed that month's report.** After a transfer, earlier months

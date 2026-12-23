@@ -67,6 +67,21 @@
                       "Entity": "Filings"
                     }
                   },
+                  "Property": "Unusable with late sign"
+                }
+              },
+              "queryRef": "Filings.Unusable with late sign",
+              "nativeQueryRef": "Unusable with late sign",
+              "displayName": "Late sign"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Filings"
+                    }
+                  },
                   "Property": "Issuer alerts"
                 }
               },
@@ -147,7 +162,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "204D"
+                  "Value": "148D"
                 }
               }
             }
@@ -182,6 +197,20 @@
           },
           "selector": {
             "metadata": "Filings.Unusable reports"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "56D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Filings.Unusable with late sign"
           }
         },
         {
