@@ -6,102 +6,116 @@
 <title>Painel de alertas de CRI e CRA</title>
 <meta name="description" content="Atraso em CRI e CRA por mês e por securitizadora, com os relatórios públicos da CVM. Atualizado toda semana.">
 <style>
-:root{color-scheme:light;--page:#f7f7f7;--card:#fff;--ink:#191919;--ink-2:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--cra:#257de0;--cri:#f47230;--mute:#8a8a8a;--pick:#e8f1fc;--warn:#fff6df;--warn-line:#e0a100;--link:#1b64be}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--ink-2:#a8a8a8;--grid:#303030;--axis:#474747;--cra:#338ced;--cri:#e76624;--mute:#9a9a9a;--pick:#1a2f47;--warn:#2d2613;--warn-line:#d28e05;--link:#84b9f3}}
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--page:#fff;--ink:#16211a;--ink-2:#56635a;--grid:#e3e8e4;--axis:#b4beb7;--cra:#d9581a;--cri:#7d8981;--mute:#7d8981;--pick:#fdeee4;--link:#a53f0d;--soil:#10301f}
+.night{--page:var(--soil);--ink:#f4f7f2;--ink-2:#b5c7b9;--grid:#24472f;--axis:#5a7a63;--cra:#ff9142;--cri:#b5c7b9;--mute:#b5c7b9;--link:#ffb27a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0e1511;--ink:#eef2ee;--ink-2:#a9b5ac;--grid:#26302a;--axis:#4c5a51;--cra:#ff9142;--cri:#8d9a91;--mute:#8d9a91;--pick:#33210f;--link:#ffb27a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:400 .9375rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1rem/1.5 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 [hidden]{display:none!important}
 a{color:var(--link)}
 :focus-visible{outline:2px solid var(--cra);outline-offset:2px;border-radius:3px}
-.wrap{max-width:84rem;margin-inline:auto;padding-inline:1.25rem}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;padding-block:.6rem}
-.top nav{display:flex;gap:1.1rem}.top nav a{text-decoration:none;color:var(--ink-2);padding-block:.5rem}.top nav a:hover{text-decoration:underline}
-.seg{display:inline-flex;border:1px solid var(--axis);border-radius:6px;background:var(--card);overflow:hidden}
-.seg button{font:inherit;color:var(--ink-2);background:none;border:0;border-left:1px solid var(--grid);padding:.45rem .85rem;min-height:2.4rem;cursor:pointer}
-.seg button:first-child{border-left:0}.seg button:focus-visible{outline-offset:-3px}
-.seg button[aria-pressed=true],.seg button[aria-selected=true]{color:var(--ink);background:var(--pick);font-weight:650}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;padding-block:1rem 1rem}
-h1{font-size:clamp(1.5rem,3.5vw,1.9rem);line-height:1.2;margin:0;letter-spacing:-.01em}
-.head>div:first-child{flex:1 1 22rem}
-.sub{color:var(--ink-2);margin:.35rem 0 0;max-width:62rem}
-.tools{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin-bottom:1rem}
-.tools label,.tools .lab{color:var(--ink-2);display:flex;align-items:center;gap:.5rem}
-select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:.4rem .6rem;min-height:2.4rem}
-.step{font:inherit;width:2.4rem;height:2.4rem;border:1px solid var(--axis);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}.step:disabled{opacity:.4;cursor:default}
-.notice{background:var(--warn);border:1px solid var(--warn-line);border-radius:6px;padding:.7rem .95rem;margin:0 0 1rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin:0 0 .8rem;padding:0;list-style:none}
-.tiles li,.card{background:var(--card);border:1px solid var(--grid);border-radius:8px}
-.tiles li{padding:.85rem 1rem;display:flex;flex-direction:column}
-.tiles b{font-size:1.65rem;line-height:1.2;font-weight:650;letter-spacing:-.01em}
-.tiles span{color:var(--ink-2);line-height:1.35}.tiles small{color:var(--ink-2);margin-top:.25rem;font-size:.8125rem}
-.card{padding:1rem 1.1rem;min-width:0}
-.card h2{font-size:1.05rem;margin:0;line-height:1.35}.card h2+p{color:var(--ink-2);margin:.1rem 0 .7rem;font-size:.875rem}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.8rem}
-.by{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.8rem}
-.stack{display:grid;gap:.8rem;grid-template-rows:auto 1fr;min-width:0}
-.legend{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;margin:0 0 .4rem;padding:0;list-style:none;font-size:.875rem}
-.legend i{display:inline-block;width:1.1rem;height:3px;border-radius:2px;margin-right:.45rem;vertical-align:middle}
+.band{background:var(--page);color:var(--ink);padding-inline:max(5vw,1.1rem)}
+.in{max-width:80rem;margin-inline:auto}
+.night.band{padding-bottom:1px;margin-bottom:-1px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;padding-block:.8rem;font-weight:600;font-size:.9375rem}
+.top nav{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}.top nav a{text-decoration:none;color:var(--ink);padding-block:.6rem}.top nav a:hover{text-decoration:underline}
+.langs,.tabs{display:flex}
+.langs button,.tabs button{font:inherit;color:var(--ink-2);background:none;border:0;border-bottom:2px solid transparent;padding:.55rem .7rem;min-height:2.75rem;cursor:pointer}
+.tabs{gap:.4rem 1.6rem;border-bottom:1px solid var(--axis);margin-top:1.4rem}
+.tabs button{font-weight:600;font-size:1.0625rem;padding:.6rem 0;border-bottom-width:4px;margin-bottom:-1px}.tabs button:hover{color:var(--ink)}
+.langs button[aria-pressed=true],.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--cra)}
+h1,h2,.tiles b{font-stretch:75%;font-weight:750;letter-spacing:-.012em}
+h1{font-size:clamp(2.6rem,6vw,4.6rem);line-height:.95;margin:0;padding-top:clamp(.4rem,1.4vw,1.2rem);text-wrap:balance}
+.sub{color:var(--ink-2);margin:.8rem 0 0;max-width:62rem;font-size:1.0625rem}
+.tools{display:flex;flex-wrap:wrap;gap:.75rem 1.8rem;align-items:center;margin-top:1.1rem}
+.tools label,.tools .lab{color:var(--ink-2);display:flex;align-items:center;gap:.6rem}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;color:var(--ink);background:none;border:0;border-left:1px solid var(--axis);padding:.45rem 1rem;min-height:2.75rem;cursor:pointer}
+.seg button:first-child{border-left:0}.seg button:focus-visible{outline-offset:-4px}.seg button:hover{background:var(--grid)}
+.seg button[aria-pressed=true]{color:var(--soil);background:#f4f7f2;font-weight:700}
+select,.step{font:inherit;color:var(--ink);background:var(--soil);border:1px solid var(--axis);border-radius:4px;min-height:2.75rem}
+select{padding:.4rem .7rem}select option{background:#fff;color:#16211a}
+.step{width:2.75rem;cursor:pointer}.step:hover:not(:disabled){background:var(--grid)}.step:disabled{opacity:.4;cursor:default}
+.notice{background:#f4d568;color:#1f1a08;padding:.9rem 1.1rem;margin:1.3rem 0 0;border-radius:4px;max-width:none}
+.tiles{display:grid;gap:1.4rem 1.6rem;margin:0;padding:1.9rem 0 2.4rem;list-style:none}
+#tiles-alerts{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.35fr)}#tiles-issuers{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tiles li{border-top:1px solid var(--axis);padding-top:.7rem;display:flex;flex-direction:column}
+.tiles b{font-size:clamp(2.2rem,3.6vw,3.2rem);line-height:1.05;white-space:nowrap}
+#tiles-alerts li:first-child b,#tiles-issuers li:nth-child(5) b{color:var(--cra)}
+.tiles span{line-height:1.35}.tiles small{color:var(--ink-2);margin-top:.3rem;font-size:.875rem;line-height:1.35}
+.card{min-width:0}.night .card{padding-bottom:2.6rem}
+h2{font-size:clamp(1.55rem,2.4vw,2rem);margin:0;line-height:1.08}
+h2+p{color:var(--ink-2);margin:.35rem 0 .9rem;font-size:.9375rem;line-height:1.45}
+.two,.by{display:grid;gap:3rem 2.5rem;padding-block:clamp(2.2rem,4vw,3.4rem)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}.by{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+.stack{display:grid;gap:2.8rem;align-content:start;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;margin:0 0 .6rem;padding:0;list-style:none;font-size:.9375rem}
+.legend i{display:inline-block;width:1.3rem;height:4px;border-radius:2px;margin-right:.5rem;vertical-align:middle}
 .plot{position:relative}svg{display:block;width:100%;height:auto;overflow:visible;cursor:pointer}
-svg text{fill:var(--ink-2);font-size:12px;font-variant-numeric:tabular-nums}
-.tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:5px;padding:.45rem .6rem;font-size:.8125rem;line-height:1.45;white-space:nowrap;box-shadow:0 3px 12px rgb(0 0 0/.14);opacity:0;z-index:3}
-.tip div{color:var(--ink-2)}.tip div b{color:var(--ink)}.tip i{display:inline-block;width:.8rem;height:3px;border-radius:2px;margin-right:.4rem;vertical-align:middle}
-.scroll{overflow:auto;max-height:26rem;border-top:1px solid var(--grid)}
-#panel-issuers .scroll.tall{max-height:44rem}
-table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
-th,td{padding:.42rem .55rem;text-align:right;border-bottom:1px solid var(--grid);vertical-align:top}
-th.t,td.t{text-align:left}td.name{min-width:9rem}td.code{font-size:.8125rem;white-space:nowrap}
-thead th{position:sticky;top:0;background:var(--card);z-index:1;padding:0;font-weight:600;color:var(--ink-2)}
-thead button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:.5rem .55rem;width:100%;text-align:inherit;line-height:1.25}
-thead [aria-sort] button{color:var(--ink)}thead [aria-sort=descending] button::after{content:"\a0↓"}thead [aria-sort=ascending] button::after{content:"\a0↑"}
-#t-issuers th:first-child,#t-issuers td:first-child{position:sticky;left:0;background:var(--card)}#t-issuers thead th:first-child{z-index:2}
-tr.pick,#t-issuers tr.pick td:first-child{background:var(--pick)}
+svg text{fill:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:#fff;color:#16211a;border-radius:4px;padding:.55rem .7rem;font-size:.875rem;line-height:1.45;white-space:nowrap;box-shadow:0 4px 16px rgb(0 0 0/.28);opacity:0;z-index:3}
+.tip div{color:#56635a}.tip div b{color:#16211a}.tip i{display:inline-block;width:.9rem;height:4px;border-radius:2px;margin-right:.4rem;vertical-align:middle}
+.scroll{overflow:auto;max-height:28rem;border-block:1px solid var(--axis)}
+#panel-issuers .scroll.tall{max-height:52rem}
+table{border-collapse:collapse;width:100%;font-size:.875rem;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .45rem;text-align:right;border-bottom:1px solid var(--grid);vertical-align:top}
+th.t,td.t{text-align:left}td.name{min-width:7.5rem}td.name small{display:block;color:var(--ink-2);font-size:.8125rem;margin-top:.15rem}td.code{font-size:.8125rem;white-space:nowrap}
+th:first-child,td:first-child{padding-left:0}tr>:last-child{padding-right:.2rem}
+thead th{position:sticky;top:0;background:var(--page);z-index:1;padding:0;font-weight:600;color:var(--ink-2);vertical-align:bottom}
+thead button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:.6rem .45rem;width:100%;text-align:inherit;line-height:1.25}
+th:first-child button{padding-left:0}thead button:hover{color:var(--ink)}thead button:focus-visible{outline-offset:-3px}
+thead [aria-sort] button{color:var(--ink);font-weight:700}thead [aria-sort=descending] button::after{content:"\a0↓"}thead [aria-sort=ascending] button::after{content:"\a0↑"}
+#t-issuers th:first-child,#t-issuers td:first-child{position:sticky;left:0;background:var(--page);padding-left:.5rem}#t-issuers thead th:first-child{z-index:2;padding-left:0}#t-issuers th:first-child button{padding-left:.5rem}
+#t-issuers tr.pick td,#t-issuers tr.pick td:first-child{background:var(--pick)}tr.pick td:first-child{box-shadow:inset 4px 0 var(--cra)}
 td button{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--axis);text-underline-offset:.18em}
 td button:hover{text-decoration-color:currentColor}
-.empty{color:var(--ink-2);padding:1rem .2rem;margin:0}
-.clear{font:inherit;font-size:.875rem;color:var(--link);background:none;border:0;padding:.3rem 0;cursor:pointer;text-decoration:underline}
-footer{color:var(--ink-2);font-size:.875rem;padding-block:1.2rem 2.5rem}footer p{margin:0 0 .4rem;max-width:75rem}
+.empty{color:var(--ink-2);padding:1rem .2rem;margin:0}#status{padding:2.5rem 0}
+.clear{font:inherit;font-size:.9375rem;color:var(--link);background:none;border:0;padding:.3rem 0;margin-bottom:.5rem;text-align:left;cursor:pointer;text-decoration:underline}
+footer{font-size:.9375rem}footer .in{padding-block:2.2rem 2.8rem}footer p{margin:0 0 .5rem;max-width:62rem;color:var(--ink-2)}
+@media (max-width:70rem){#tiles-alerts{grid-template-columns:repeat(4,minmax(0,1fr))}#tiles-issuers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:74rem){.by{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:62rem){.two,.by{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:40rem){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles b{font-size:1.4rem}.tiles li{padding:.7rem .8rem}.wrap{padding-inline:.9rem}.card{padding:.85rem .8rem}th,td{padding-inline:.4rem}thead button{padding-inline:.4rem}}
+@media (max-width:40rem){#tiles-alerts,#tiles-issuers{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem 1.2rem}#tiles-alerts li:last-child:nth-child(odd){grid-column:1/-1}.tiles{padding-block:1.5rem 2rem}.tools{gap:.6rem 1.2rem}th,td{padding-inline:.4rem}thead button{padding-inline:.4rem}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="band night"><div class="in">
   <div class="top">
     <nav><a href="https://github.com/GabrielMacGregor/monitor-cri-cra">CRI/CRA Monitor</a><a id="to-story" href="../"></a></nav>
-    <div class="seg" role="group" aria-label="Idioma / Language"><button type="button" data-lang-set="pt">Português</button><button type="button" data-lang-set="en">English</button></div>
+    <div class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang-set="pt">Português</button><button type="button" data-lang-set="en">English</button></div>
   </div>
-  <main>
-    <div class="head">
-      <div><h1 id="title"></h1><p class="sub" id="note" aria-live="polite"></p></div>
-      <div class="seg" role="tablist" id="tabs"><button type="button" role="tab" id="tab-alerts" aria-controls="panel-alerts" data-tab="alerts"></button><button type="button" role="tab" id="tab-issuers" aria-controls="panel-issuers" data-tab="issuers"></button></div>
-    </div>
+  <h1 id="title"></h1>
+  <div class="tabs" role="tablist" id="tabs"><button type="button" role="tab" id="tab-alerts" aria-controls="panel-alerts" data-tab="alerts"></button><button type="button" role="tab" id="tab-issuers" aria-controls="panel-issuers" data-tab="issuers"></button></div>
+  <p class="sub" id="note" aria-live="polite"></p>
     <div class="tools" id="tools" hidden>
       <div class="lab"><span id="type-label"></span><div class="seg" role="group" aria-labelledby="type-label"><button type="button" data-type=""></button><button type="button" data-type="CRI">CRI</button><button type="button" data-type="CRA">CRA</button></div></div>
       <div class="lab"><label><span id="month-label"></span><select id="month"></select></label><button type="button" class="step" id="prev">‹</button><button type="button" class="step" id="next">›</button></div>
     </div>
     <div id="notices"></div>
     <p class="empty" id="status" role="status"></p>
+</div></header>
+<main>
     <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
-      <ul class="tiles" id="tiles-alerts"></ul>
-      <div class="card"><h2 id="h-count"></h2><p id="p-count"></p><ul class="legend" id="l-count"></ul><div class="plot" id="c-count"></div></div>
-      <div class="two">
+      <div class="band night"><div class="in"><ul class="tiles" id="tiles-alerts"></ul>
+      <div class="card"><h2 id="h-count"></h2><p id="p-count"></p><ul class="legend" id="l-count"></ul><div class="plot" id="c-count"></div></div></div></div>
+      <div class="band"><div class="in two">
         <div class="card"><h2 id="h-in"></h2><p id="p-in"></p><div class="scroll" tabindex="0" role="region" aria-labelledby="h-in" id="t-in"></div></div>
         <div class="card"><h2 id="h-out"></h2><p id="p-out"></p><div class="scroll" tabindex="0" role="region" aria-labelledby="h-out" id="t-out"></div></div>
-      </div>
+      </div></div>
     </section>
     <section id="panel-issuers" role="tabpanel" aria-labelledby="tab-issuers" hidden>
-      <ul class="tiles" id="tiles-issuers"></ul>
-      <div class="by">
+      <div class="band night"><div class="in"><ul class="tiles" id="tiles-issuers"></ul></div></div>
+      <div class="band"><div class="in by">
         <div class="card"><h2 id="h-issuers"></h2><p id="p-issuers"></p><div class="scroll tall" tabindex="0" role="region" aria-labelledby="h-issuers" id="t-issuers"></div></div>
         <div class="stack">
           <div class="card"><h2 id="h-share"></h2><p id="p-share"></p><ul class="legend" id="l-share"></ul><div class="plot" id="c-share"></div></div>
           <div class="card"><h2 id="h-issues"></h2><p id="p-issues"></p><button type="button" class="clear" id="clear" hidden></button><div class="scroll" tabindex="0" role="region" aria-labelledby="h-issues" id="t-issues"></div></div>
         </div>
-      </div>
+      </div></div>
     </section>
-  </main>
-  <footer id="foot"></footer>
-</div>
+</main>
+<footer class="band night"><div class="in" id="foot"></div></footer>
 <script src="dashboard.js"></script>
 </body>
 </html>
