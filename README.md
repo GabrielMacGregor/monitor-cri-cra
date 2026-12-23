@@ -6,8 +6,9 @@
 Versioned history of Brazilian securitization reports (CRI and CRA), built from
 [CVM open data](https://dados.cvm.gov.br/).
 
-**Status:** collection runs every week. The delinquency model (dbt and DuckDB) and two Power BI
-pages run locally. Orchestration is planned and not built yet.
+**Status:** every week, GitHub Actions collects the files, rebuilds and tests the delinquency model
+(dbt and DuckDB) and publishes the tables that the two Power BI pages read. A dedicated orchestrator
+is planned and not built yet.
 
 **Data story:** [Late payments are back in Brazilian farm credit](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=en),
 also [in Portuguese](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=pt). It shows what the
