@@ -71,6 +71,7 @@ jobs:
       - run: python -m monitor.load
       - run: dbt build --project-dir transform --profiles-dir transform
       - run: python -m monitor.export
+      - run: python -m monitor.web # checks that the site can read the new tables
 
       - name: Compare with the published tables
         env:

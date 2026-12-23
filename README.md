@@ -100,7 +100,12 @@ The reasoning behind the keys, the signal, the alert rule and the exclusions is 
 
 ## Open the dashboard
 
-Open `powerbi/monitor.pbip` in Power BI Desktop and refresh. It reads the tables of the
+The [online version](https://gabrielmacgregor.github.io/monitor-cri-cra/dashboard/?lang=en) has the
+same two pages and rules as the Power BI report, and is updated after each collection. It identifies
+issues by code only, because many names mention the debtor, and warns about the months with known
+problems in the source.
+
+For the Power BI report, open `powerbi/monitor.pbip` in Power BI Desktop and refresh. It reads the tables of the
 [`gold` release](https://github.com/GabrielMacGregor/monitor-cri-cra/releases/tag/gold), so nothing
 else has to run. The first time, Power BI asks how to connect to github.com: choose "Anonymous". If it
 then says that there are pending changes, choose "Apply changes".
@@ -128,6 +133,13 @@ python -m http.server 8765 --bind 127.0.0.1 --directory data/dashboard
 
 Then set the `BaseUrl` parameter to `http://localhost:8765/` in Power BI Desktop and refresh. Saving
 the project writes that address to `expressions.tmdl`, so do not commit it.
+
+To see the online version locally, after `python -m monitor.export`:
+
+```bash
+python -m monitor.web
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
 
 A local run downloads its own copies to `data/bronze/`, which Git ignores.
 

@@ -1,6 +1,10 @@
 name: Site
 
+# Publishes site/ with the dashboard data, taken from the tables of the gold release.
 on:
+  workflow_run:
+    workflows: [Silver and gold]
+    types: [completed]
   push:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml"]
@@ -17,12 +21,28 @@ concurrency:
 
 jobs:
   deploy:
+    # Not after a pull request, which builds the tables without publishing them.
+    if: >-
+      github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main # the manifest of the last collection is there
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[model]"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release download gold --pattern '*.parquet' --dir data/dashboard
+      - run: python -m monitor.web
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

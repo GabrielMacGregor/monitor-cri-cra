@@ -10,3 +10,4 @@ transform/logs/
 logs/
 data/dashboard/
 powerbi/**/.pbi/
+site/dashboard/data.json
