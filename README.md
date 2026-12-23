@@ -6,20 +6,19 @@
 Versioned history of Brazilian securitization reports (CRI and CRA), built from
 [CVM open data](https://dados.cvm.gov.br/).
 
+## See it online
+
+| [Data story](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=en) | [Dashboard](https://gabrielmacgregor.github.io/monitor-cri-cra/dashboard/?lang=en) |
+|:---:|:---:|
+| [![Data story: Late payments are back in Brazilian farm credit](docs/images/data-story.jpg)](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=en) | [![Dashboard: Alerts of the month](docs/images/online-dashboard.jpg)](https://gabrielmacgregor.github.io/monitor-cri-cra/dashboard/?lang=en) |
+| What the October 2026 reports say about agribusiness securities | Alerts by month and by issuer, updated after each collection |
+| **[Read in English](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=en)** · **[Ler em português](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=pt)** | **[Open in English](https://gabrielmacgregor.github.io/monitor-cri-cra/dashboard/?lang=en)** · **[Abrir em português](https://gabrielmacgregor.github.io/monitor-cri-cra/dashboard/?lang=pt)** |
+
+There is also a [Power BI report](#power-bi-report) with the same figures.
+
 **Status:** every week, GitHub Actions collects the files, rebuilds and tests the delinquency model
-(dbt and DuckDB) and publishes the tables that the two Power BI pages read. A dedicated orchestrator
-is planned and not built yet.
-
-**Data story:** [Late payments are back in Brazilian farm credit](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=en),
-also [in Portuguese](https://gabrielmacgregor.github.io/monitor-cri-cra/?lang=pt). It shows what the
-October 2026 reports say about agribusiness securities.
-
-![Alerts of the month, October 2026](docs/images/alerts-of-the-month.jpg)
-
-A second page, "Alerts by issuer", compares securitization companies. Selecting one shows its history
-and its issues on alert.
-
-![Alerts by issuer, October 2026](docs/images/alerts-by-issuer.jpg)
+(dbt and DuckDB) and publishes the tables that the dashboard and the Power BI report read. A
+dedicated orchestrator is planned and not built yet.
 
 ## Why keep versions
 
@@ -98,17 +97,22 @@ graph LR
 The reasoning behind the keys, the signal, the alert rule and the exclusions is in
 [docs/decisions.md](docs/decisions.md).
 
-## Open the dashboard
+## Power BI report
 
-The [online version](https://gabrielmacgregor.github.io/monitor-cri-cra/dashboard/?lang=en) has the
-same two pages and rules as the Power BI report, and is updated after each collection. It identifies
-issues by code only, because many names mention the debtor, and warns about the months with known
-problems in the source.
-
-For the Power BI report, open `powerbi/monitor.pbip` in Power BI Desktop and refresh. It reads the tables of the
+Open `powerbi/monitor.pbip` in Power BI Desktop and refresh. It reads the tables of the
 [`gold` release](https://github.com/GabrielMacGregor/monitor-cri-cra/releases/tag/gold), so nothing
 else has to run. The first time, Power BI asks how to connect to github.com: choose "Anonymous". If it
 then says that there are pending changes, choose "Apply changes".
+
+![Alerts of the month, October 2026](docs/images/alerts-of-the-month.jpg)
+
+A second page, "Alerts by issuer", compares securitization companies. Selecting one shows its history
+and its issues on alert.
+
+![Alerts by issuer, October 2026](docs/images/alerts-by-issuer.jpg)
+
+The online dashboard has the same two pages and rules. It identifies issues by code only, because many
+names mention the debtor, and warns about the months with known problems in the source.
 
 ## Run it
 
@@ -123,7 +127,7 @@ dbt build --project-dir transform --profiles-dir transform
 pytest
 ```
 
-To see a change to the model in the dashboard before it is published, export the tables and serve them
+To see a change to the model in Power BI before it is published, export the tables and serve them
 locally:
 
 ```bash
@@ -134,7 +138,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory data/dashboard
 Then set the `BaseUrl` parameter to `http://localhost:8765/` in Power BI Desktop and refresh. Saving
 the project writes that address to `expressions.tmdl`, so do not commit it.
 
-To see the online version locally, after `python -m monitor.export`:
+To see the website locally, after `python -m monitor.export`:
 
 ```bash
 python -m monitor.web
