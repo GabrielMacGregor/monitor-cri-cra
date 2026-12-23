@@ -4,7 +4,7 @@ with monthly as (
         months.reference_month,
         count(*) filter (where movement in ('entered', 'stayed', 'returned', 'first_seen')) as on_alert,
         count(*) filter (where movement in ('entered', 'returned', 'first_seen')) as arrived,
-        count(*) filter (where movement in ('left', 'no_usable_report')) as departed
+        count(*) filter (where movement in ('left', 'still_unpaid', 'no_usable_report')) as departed
     from {{ ref('dim_month') }} as months
     left join {{ ref('fct_alert_movements') }} using (reference_month)
     group by all

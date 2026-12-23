@@ -50,6 +50,8 @@ table Movements
 			    ) + 0
 		formatString: #,0
 
+	/// No more than 10% of the portfolio is unpaid, whatever the delay, according to the receivables
+	/// table. Other fields can still show late payment.
 	measure 'Back under limit' =
 			VAR ChosenMonth = [Selected month]
 			RETURN
@@ -58,6 +60,19 @@ table Movements
 			        REMOVEFILTERS ( 'Month' ),
 			        'Month'[Month] = ChosenMonth,
 			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit" } )
+			    ) + 0
+		formatString: #,0
+
+	/// Off the list, because no more than 10% is unpaid for over 90 days, but more than 10% of the
+	/// portfolio is unpaid when any delay is counted.
+	measure 'Still unpaid' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Movements ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Still unpaid" } )
 			    ) + 0
 		formatString: #,0
 
@@ -126,7 +141,7 @@ table Movements
 			        SUM ( Movements[Unpaid over 90 days] ),
 			        REMOVEFILTERS ( 'Month' ),
 			        'Month'[Month] = ChosenMonth,
-			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit", "No usable report" } )
+			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit", "Still unpaid", "No usable report" } )
 			    )
 		formatString: #,0,,.0
 		displayFolder: Tables
@@ -139,7 +154,7 @@ table Movements
 			        MAX ( Movements[Share over 90 days] ),
 			        REMOVEFILTERS ( 'Month' ),
 			        'Month'[Month] = ChosenMonth,
-			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit", "No usable report" } )
+			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit", "Still unpaid", "No usable report" } )
 			    )
 		formatString: 0%;-0%;0%
 		displayFolder: Tables
@@ -237,6 +252,7 @@ table Movements
 				        returned = "Returned",
 				        first_seen = "First seen",
 				        left = "Back under limit",
+				        still_unpaid = "Still unpaid",
 				        no_usable_report = "No usable report"
 				    ],
 				    Labelled = Table.TransformColumns(Source, {{"movement", each Record.Field(Labels, _), type text}}),

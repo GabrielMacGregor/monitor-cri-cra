@@ -107,8 +107,8 @@ limit is the `alert_limit` variable in `transform/dbt_project.yml`.
 
 How to read `fct_alerts`:
 
-- Only `below_limit` means the share went back down. An issue that stops reporting or is left
-  without a portfolio has its own status, because neither shows that the debt was paid.
+- Only `below_limit` means the share over 90 days went back down. An issue that stops reporting or is
+  left without a portfolio has its own status, because neither shows that the debt was paid.
 - One in five alerts is gone in the next report. `is_confirmed` marks those that lasted longer.
 - `start_is_known` is false when the first usable report was already over the limit, so the real
   start may be earlier.
@@ -122,9 +122,21 @@ previous month's reports. Partial months are left out of the page, because the m
 look like alerts that ended.
 
 `fct_alert_movements` has one row per certificate and month, so the figures add up from one month to
-the next: 206 on alert in September, plus 15 that entered and 8 that returned, minus 12 back under
-the limit and 15 without a usable report, gives 202 in October. A dbt test checks this for every
-month.
+the next: 206 on alert in September, plus 15 that entered and 8 that returned, minus 10 back under
+the limit, 2 still unpaid and 15 without a usable report, gives 202 in October. A dbt test checks
+this for every month.
+
+**Leaving the list does not always mean the debt was paid.** One CRA had BRL 481 million, all of its
+portfolio, more than 360 days late in July 2025. In August it reported BRL 502 million, still all of
+it, as less than 90 days late. `still_unpaid` separates the exits in which more than 10% of the
+portfolio is unpaid when any delay is counted: 69 of the 384 up to October 2026. Of those up to
+October 2025, 80% were on alert again within 12 months, against 43% of the other exits. The alert
+rule and the number on alert stay the same.
+
+`left` only looks at the receivables table. In 56 of those 315 exits, seven of them in October 2026,
+the same report has a class in arrears, or overdue receivables on the balance sheet above 10% of the
+portfolio. They have no label of their own, because they came back almost as often as the rest: 48%
+against 42% within 12 months.
 
 Issuers spell their own name in several ways, so the page uses the most common spelling of the last
 12 months. Three typos of "Securitizadora" and one of "S.A." are corrected in `dim_issuer`.

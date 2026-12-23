@@ -3,7 +3,8 @@
 --   stayed            still over it
 --   returned          over it again after a month without a usable report, same alert
 --   first_seen        over it in the first usable report, so the real start is unknown
---   left              back at or under the limit
+--   left              back at or under the limit, whatever the delay counted
+--   still_unpaid      at or under it for debts over 90 days, but over it when any delay is counted
 --   no_usable_report  was on alert, and this month has no report or no ratio in it
 -- alert_started_month is the first report over the limit in the same alert.
 with reports as (
@@ -12,7 +13,8 @@ with reports as (
         reference_month,
         is_on_alert,
         unpaid_91_180 + unpaid_181_360 + unpaid_over_360 as unpaid_over_90,
-        unpaid_over_90_ratio
+        unpaid_over_90_ratio,
+        unpaid_ratio
     from {{ ref('fct_delinquency') }}
 ),
 
@@ -47,7 +49,11 @@ gone as (
     select
         before.certificate_key,
         months.reference_month,
-        case when now.is_on_alert is null then 'no_usable_report' else 'left' end as movement,
+        case
+            when now.is_on_alert is null then 'no_usable_report'
+            when now.unpaid_ratio > {{ var('alert_limit') }}::double then 'still_unpaid'
+            else 'left'
+        end as movement,
         alerts.started_month as alert_started_month,
         alerts.start_is_known,
         -- Last known figures, from the month before.
@@ -79,7 +85,7 @@ from (select * from present union all select * from gone) as moves
 inner join {{ ref('fct_delinquency') }} as issuers
     on issuers.certificate_key = moves.certificate_key
     and issuers.reference_month = case
-        when moves.movement in ('left', 'no_usable_report')
+        when moves.movement in ('left', 'still_unpaid', 'no_usable_report')
             then moves.reference_month - interval 1 month
         else moves.reference_month
     end

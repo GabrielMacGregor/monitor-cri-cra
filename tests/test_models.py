@@ -103,6 +103,14 @@ def query(tmp_path_factory):
         late("ABSURD", 7, 300),
         late("ABSURD", 8, 300, not_due="435000000"),
         late("ABSURD", 9, 300),
+        # Off the list with nothing paid: the same debt, now filed as recently late.
+        *[late("ROLLED", month, 300) for month in (6, 7)],
+        report("ROLLED", 300, month="2026-08-01", not_due="900"),
+        report("ROLLED", 300, not_due="900"),
+        # Off the list with exactly the limit still unpaid.
+        late("ATEDGE", 7, 300),
+        report("ATEDGE", 100, month="2026-08-01", not_due="900"),
+        report("ATEDGE", 100, not_due="900"),
         # Ten times the usual portfolio, and the rest of the report agrees: the issue grew.
         *[late("GREW", month, 300) for month in (6, 7)],
         late("GREW", 8, 300, not_due="12000", size="12300"),
@@ -272,6 +280,8 @@ def test_movements_say_what_happened_to_each_alert(query):
         (9, "stayed"),
         october,
     ]
+    assert moves("ROLLED") == [(6, "first_seen"), (7, "stayed"), (8, "still_unpaid")]
+    assert moves("ATEDGE") == [(7, "first_seen"), (8, "left")]
     assert moves("EMPTIED") == [(8, "first_seen"), (9, "no_usable_report")]
     assert moves("ABSURD") == [
         (7, "entered"),
