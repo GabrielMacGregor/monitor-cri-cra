@@ -93,6 +93,12 @@ graph LR
 The reasoning behind the keys, the signal, the alert rule and the exclusions is in
 [docs/decisions.md](docs/decisions.md).
 
+## Open the dashboard
+
+Open `powerbi/monitor.pbip` in Power BI Desktop and refresh. It reads the tables of the
+[`gold` release](https://github.com/GabrielMacGregor/monitor-cri-cra/releases/tag/gold), so nothing
+else has to run. If Power BI asks how to connect to github.com, choose "Anonymous".
+
 ## Run it
 
 ```bash
@@ -106,15 +112,16 @@ dbt build --project-dir transform --profiles-dir transform
 pytest
 ```
 
-To open the dashboard, export its tables, serve them locally, then open `powerbi/monitor.pbip` in
-Power BI Desktop and refresh:
+To see a change to the model in the dashboard before it is published, export the tables and serve them
+locally:
 
 ```bash
 python -m monitor.export
 python -m http.server 8765 --bind 127.0.0.1 --directory data/dashboard
 ```
 
-The `BaseUrl` parameter tells the report where the tables are.
+Then set the `BaseUrl` parameter to `http://localhost:8765/` in Power BI Desktop and refresh. Saving
+the project writes that address to `expressions.tmdl`, so do not commit it.
 
 A local run downloads its own copies to `data/bronze/`, which Git ignores.
 
