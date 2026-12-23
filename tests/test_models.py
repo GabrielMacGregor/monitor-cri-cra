@@ -45,6 +45,10 @@ def late(code, month, unpaid, not_due="900"):
     return report(code, unpaid, month=f"2026-{month:02}-01", not_due=not_due, over_90=True)
 
 
+def named(code, name, month="2026-09-01"):
+    return {**report(code, "0", month=month, issuer="9"), "Companhia_Emissora": name}
+
+
 def save(folder, dataset, run_id, rows):
     text = "\n".join(";".join(map(str, r)) for r in [rows[0].keys(), *(r.values() for r in rows)])
     buffer = io.BytesIO()
@@ -71,10 +75,16 @@ def query(tmp_path_factory):
         report("SHARED", "0"),
         *[late("ENDED", month, unpaid) for month, unpaid in [(5, 0), (6, 300), (7, 600), (8, 0)]],
         *[late("AGAIN", month, unpaid) for month, unpaid in [(6, 300), (7, 0), (8, 300), (9, 300)]],
+        *[late("SKIPPED", month, unpaid) for month, unpaid in [(6, 300), (8, 300), (9, 0)]],
         late("ATLIMIT", 9, 100),
+        late("NEWEST", 10, 0),
+        *[late("MONTHLY", month, 0) for month in range(1, 10)],  # no gaps in the calendar
         late("GONE", 1, 300),
         late("EMPTIED", 8, 300),
         late("EMPTIED", 9, 0, not_due="0"),
+        *[named(f"OLD{i}", "Former name", month="2025-08-01") for i in range(3)],
+        *[named(f"TYPO{i}", "Acme Securtizadora") for i in range(2)],
+        named("OTHER", "ACME S.A."),
     ]
     for run_id, restated, silent in zip(RUNS, [("0", 1), ("50", 2), ("50", 2)], "121", strict=True):
         changing = [report("RESTATED", *restated), report("SILENT", silent)]
@@ -136,6 +146,11 @@ def test_transfer_is_one_certificate_with_the_current_issuer(query):
     assert query(f"{sql} where certificate_key = 'CRI-MOVED'") == [(True, "2")]
 
 
+def test_issuer_goes_by_its_most_common_recent_name_without_the_known_typos(query):
+    sql = "select issuer_name from marts.dim_issuer where issuer_cnpj = '9'"
+    assert query(sql) == [("Acme Securitizadora",)]
+
+
 def test_last_line_wins_when_a_report_is_repeated(query):
     assert delinquency(query, "CRI-TWICE", "unpaid_amount") == [(7,)]
 
@@ -174,3 +189,37 @@ def test_exactly_at_the_limit_or_recently_late_is_not_an_alert(query):
 def test_silence_is_not_reported_as_recovery(query):
     assert alerts(query, "GONE") == [(1, False, 1, False, "stopped_reporting")]
     assert alerts(query, "EMPTIED") == [(8, False, 1, False, "ratio_unavailable")]
+
+
+def test_movements_say_what_happened_to_each_alert(query):
+    def moves(code):
+        return query(
+            "select month(reference_month), movement from marts.fct_alert_movements "
+            f"where certificate_key = 'CRI-{code}' order by reference_month"
+        )
+
+    assert moves("ENDED") == [(6, "entered"), (7, "stayed"), (8, "left")]
+    # October is still being filed: a missing report there says nothing yet.
+    october = (10, "no_usable_report")
+    assert moves("AGAIN") == [
+        (6, "first_seen"),
+        (7, "left"),
+        (8, "entered"),
+        (9, "stayed"),
+        october,
+    ]
+    assert moves("EMPTIED") == [(8, "first_seen"), (9, "no_usable_report")]
+    assert moves("SKIPPED") == [
+        (6, "first_seen"),
+        (7, "no_usable_report"),
+        (8, "returned"),
+        (9, "left"),
+    ]
+
+
+def test_partial_month_is_not_the_latest_complete_one(query):
+    rows = query(
+        "select month(reference_month), is_complete, is_latest_complete from marts.dim_month"
+    )
+    assert (10, False, False) in rows
+    assert (9, True, True) in rows

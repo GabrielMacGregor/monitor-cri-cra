@@ -1,0 +1,225 @@
+/// What happened to each alert in each month. One row per certificate and month.
+table Movements
+
+	/// The month chosen in the slicer or, without a choice, the latest complete one.
+	measure 'Selected month' =
+			IF (
+			    ISFILTERED ( 'Month'[Month name] ),
+			    MAX ( 'Month'[Month] ),
+			    CALCULATE (
+			        MAX ( 'Month'[Month] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Is latest complete] = TRUE ()
+			    )
+			)
+		formatString: mmm yyyy
+
+	/// Issues over the limit in the selected month.
+	measure 'On alert' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Movements ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered", "Stayed", "Returned", "First seen" } )
+			    ) + 0
+		formatString: #,0
+
+	/// Crossed the limit this month.
+	measure 'Entered alert' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Movements ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered" } )
+			    ) + 0
+		formatString: #,0
+
+	/// Back after a month without a usable report, or already over the limit in the first one.
+	measure 'Returned or first seen' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Movements ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Returned", "First seen" } )
+			    ) + 0
+		formatString: #,0
+
+	measure 'Back under limit' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Movements ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit" } )
+			    ) + 0
+		formatString: #,0
+
+	/// Was on alert and sent no report, or one without a portfolio. Not a recovery.
+	measure 'No usable report' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Movements ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "No usable report" } )
+			    ) + 0
+		formatString: #,0
+
+	/// As reported, for issues on alert.
+	measure 'Unpaid over 90 days in alert' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        SUM ( Movements[Unpaid over 90 days] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered", "Stayed", "Returned", "First seen" } )
+			    )
+		formatString: """R$ ""0,,,.0"" bn"""
+
+	/// For charts by month. Ignores the month selection.
+	measure 'Issues on alert by month' =
+			CALCULATE (
+			    COUNTROWS ( Movements ),
+			    KEEPFILTERS ( Movements[Movement] IN { "Entered", "Stayed", "Returned", "First seen" } )
+			)
+		formatString: #,0
+
+	/// R$ million unpaid for over 90 days.
+	measure 'Arrived amount' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        SUM ( Movements[Unpaid over 90 days] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered", "Returned", "First seen" } )
+			    )
+		formatString: #,0,,.0
+		displayFolder: Tables
+
+	measure 'Arrived share' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        MAX ( Movements[Share over 90 days] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Entered", "Returned", "First seen" } )
+			    )
+		formatString: 0%;-0%;0%
+		displayFolder: Tables
+
+	/// R$ million, from the last report on alert.
+	measure 'Gone amount' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        SUM ( Movements[Unpaid over 90 days] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit", "No usable report" } )
+			    )
+		formatString: #,0,,.0
+		displayFolder: Tables
+
+	/// From the last report on alert.
+	measure 'Gone share' =
+			VAR ChosenMonth = [Selected month]
+			RETURN
+			    CALCULATE (
+			        MAX ( Movements[Share over 90 days] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth,
+			        KEEPFILTERS ( Movements[Movement] IN { "Back under limit", "No usable report" } )
+			    )
+		formatString: 0%;-0%;0%
+		displayFolder: Tables
+
+	/// Subtitle of the alerts page.
+	measure 'Page note' =
+			VAR ChosenMonth = [Selected month]
+			VAR Reports =
+			    CALCULATE (
+			        SUM ( 'Month'[Reports] ),
+			        REMOVEFILTERS ( 'Month' ),
+			        'Month'[Month] = ChosenMonth
+			    )
+			RETURN
+			    FORMAT ( ChosenMonth, "mmmm yyyy", "en-US" ) & ": "
+			        & FORMAT ( Reports, "#,0", "en-US" )
+			        & " CRI and CRA reports. On alert: more than 10% of the portfolio unpaid for over 90 days."
+
+	column 'Certificate key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Certificate key
+
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Issuer CNPJ'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Issuer CNPJ
+
+	column Movement
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Movement
+
+	column 'Unpaid over 90 days'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: Unpaid over 90 days
+
+	column 'Share over 90 days'
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Share over 90 days
+
+	partition Movements = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(BaseUrl, [RelativePath = "fct_alert_movements.parquet"])),
+				    Labels = [
+				        entered = "Entered",
+				        stayed = "Stayed",
+				        returned = "Returned",
+				        first_seen = "First seen",
+				        left = "Back under limit",
+				        no_usable_report = "No usable report"
+				    ],
+				    Labelled = Table.TransformColumns(Source, {{"movement", each Record.Field(Labels, _), type text}}),
+				    Renamed = Table.RenameColumns(
+				        Labelled,
+				        {
+				            {"certificate_key", "Certificate key"},
+				            {"reference_month", "Month"},
+				            {"issuer_cnpj", "Issuer CNPJ"},
+				            {"movement", "Movement"},
+				            {"unpaid_over_90", "Unpaid over 90 days"},
+				            {"unpaid_over_90_ratio", "Share over 90 days"}
+				        }
+				    )
+				in
+				    Renamed

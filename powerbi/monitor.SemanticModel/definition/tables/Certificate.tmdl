@@ -1,0 +1,44 @@
+/// CRI and CRA issues.
+table Certificate
+
+	column 'Certificate key'
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: Certificate key
+
+	/// Name given by the issuer, or the CVM code when there is none.
+	column Issue
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Issue
+
+	column Type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Type
+
+	column Code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Code
+
+	partition Certificate = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(BaseUrl, [RelativePath = "dim_certificate.parquet"])),
+				    Named = Table.AddColumn(
+				        Source,
+				        "Issue",
+				        each if [issue_name] = null or Text.Length([issue_name]) < 3 then [certificate_code] else [issue_name],
+				        type text
+				    ),
+				    Kept = Table.SelectColumns(Named, {"certificate_key", "Issue", "security_type", "certificate_code"}),
+				    Renamed = Table.RenameColumns(
+				        Kept,
+				        {{"certificate_key", "Certificate key"}, {"security_type", "Type"}, {"certificate_code", "Code"}}
+				    )
+				in
+				    Renamed

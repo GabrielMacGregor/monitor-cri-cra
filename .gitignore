@@ -8,3 +8,5 @@ data/warehouse.duckdb*
 transform/target/
 transform/logs/
 logs/
+data/dashboard/
+powerbi/**/.pbi/

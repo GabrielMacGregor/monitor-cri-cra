@@ -1,0 +1,2 @@
+/// Folder with the Parquet files written by monitor.export. It must end with a slash.
+expression BaseUrl = "http://localhost:8765/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

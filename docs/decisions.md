@@ -66,3 +66,18 @@ How to read `fct_alerts`:
 - `start_is_known` is false when the first usable report was already over the limit, so the real
   start may be earlier.
 - An alert describes what the issuer reported. It is not a default, a rating or investment advice.
+
+## The dashboard shows the latest complete month
+
+Issuers file over several weeks, so the newest month is partial: November 2026 had 381 reports on 22
+December, against 3,062 for October. A month counts as complete when it has at least 90% of the
+previous month's reports. Partial months are left out of the page, because the missing reports would
+look like alerts that ended.
+
+`fct_alert_movements` has one row per certificate and month, so the figures add up from one month to
+the next: 206 on alert in September, plus 15 that entered and 8 that returned, minus 12 back under
+the limit and 15 without a usable report, gives 202 in October. A dbt test checks this for every
+month.
+
+Issuers spell their own name in several ways, so the page uses the most common spelling of the last
+12 months. Three typos of "Securitizadora" are corrected in `dim_issuer`.
