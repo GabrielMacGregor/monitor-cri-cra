@@ -73,6 +73,21 @@ QUERIES = {
         from reports
         where security_type = 'CRA' and reference_month = date '{month}'
         group by all having alerts > 0 order by alerts desc, amount_mn desc""",
+    # Each issue on alert, by issuer: how much is overdue and what part of the portfolio it is.
+    "issues": """
+        select issuer_name as name, round(unpaid_over_90_ratio, 3) as share,
+            round(over_90 / 1e6, 1) as amount_mn
+        from reports
+        where security_type = 'CRA' and reference_month = date '{month}' and is_on_alert
+        order by over_90 desc""",
+    # The month in which that issuer's alerts jumped: the two fields hold the same balance.
+    "mirrored": """
+        select count(*) as issues, round(sum(unpaid_amount) / 1e6) as unpaid_mn,
+            round(sum(not_due_amount) / 1e6) as not_due_mn,
+            count(*) filter (where unpaid_amount = not_due_amount) as identical
+        from reports
+        where security_type = 'CRA' and issuer_name = '{issuer}' and is_on_alert
+            and reference_month = date '2025-09-01'""",
     "year_later": """
         select case
                 when n.certificate_key is null then 'no_report'
