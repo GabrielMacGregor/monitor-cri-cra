@@ -14,6 +14,8 @@ pages run locally. Orchestration is planned and not built yet.
 A second page, "Alerts by issuer", compares securitization companies. Selecting one shows its history
 and its issues on alert.
 
+![Alerts by issuer, October 2026](docs/images/alerts-by-issuer.jpg)
+
 ## Why keep versions
 
 Securitization companies file a monthly report for each CRI/CRA and can restate it later. CVM

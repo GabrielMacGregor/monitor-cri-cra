@@ -75,12 +75,13 @@ table Filings
 			    )
 		formatString: 0.0%;-0.0%;0.0%
 
-	/// Same share 12 months earlier. Blank before July 2022, when CRI reports had no such figure.
+	/// Same share 12 months earlier. Blank for issuers without reports in the selected month, and before
+	/// July 2022, when CRI reports had no such figure.
 	measure 'Share on alert a year before' =
 			VAR PastMonth = EDATE ( [Selected month], -12 )
 			RETURN
 			    IF (
-			        PastMonth >= DATE ( 2022, 7, 1 ),
+			        NOT ISBLANK ( [Reports filed] ) && PastMonth >= DATE ( 2022, 7, 1 ),
 			        CALCULATE (
 			            [Share on alert by month],
 			            REMOVEFILTERS ( 'Month' ),
@@ -113,7 +114,8 @@ table Filings
 	/// Subtitle of the issuers page.
 	measure 'Issuers page note' =
 			FORMAT ( [Selected month], "mmmm yyyy", "en-US" ) & ": "
-			    & FORMAT ( [Reports filed], "#,0", "en-US" ) & " CRI and CRA reports, "
+			    & FORMAT ( [Reports filed], "#,0", "en-US" ) & " "
+			    & SELECTEDVALUE ( Certificate[Type], "CRI and CRA" ) & " reports, "
 			    & FORMAT ( [Usable reports], "#,0", "en-US" )
 			    & " with a usable figure. Shares count issues, not amounts."
 

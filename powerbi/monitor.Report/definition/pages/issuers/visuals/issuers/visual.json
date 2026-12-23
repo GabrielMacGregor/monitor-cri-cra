@@ -539,7 +539,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Select one to see its history and its issues on alert. Amount: R$ million unpaid for over 90 days'"
+                  "Value": "'Select one for its history. Amount: R$ million over 90 days late'"
                 }
               }
             },

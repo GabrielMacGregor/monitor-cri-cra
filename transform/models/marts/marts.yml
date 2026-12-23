@@ -67,6 +67,9 @@ models:
       - name: alert_started_month
         description: First report over the limit in the same alert, even if it was interrupted.
         data_tests: [not_null]
+      - name: start_is_known
+        description: As in fct_alerts. When false, the real start may be earlier.
+        data_tests: [not_null]
   - name: fct_restatements
     description: Corrections observed since collection started in December 2026.
     columns:
