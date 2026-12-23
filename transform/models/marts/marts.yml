@@ -1,0 +1,36 @@
+models:
+  - name: dim_certificate
+    description: One row per CRI/CRA, with its current issuer and trustee.
+    columns:
+      - name: certificate_key
+        description: Security type and CVM code, such as CRI-BRAPCSCRIEO3.
+        data_tests: [unique, not_null]
+      - name: current_issuer_cnpj
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_issuer'), field: issuer_cnpj}}
+  - name: dim_issuer
+    description: One row per securitization company, with its latest name.
+    columns:
+      - name: issuer_cnpj
+        data_tests: [unique, not_null]
+  - name: fct_delinquency
+    description: Unpaid receivables per certificate and month, from the latest known report.
+    columns:
+      - name: certificate_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_certificate'), field: certificate_key}}
+      - name: issuer_cnpj
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_issuer'), field: issuer_cnpj}}
+      - name: unpaid_ratio
+        description: Unpaid over unpaid plus not yet due. Empty when it cannot be computed.
+      - name: bands_match_total
+        description: False when the issuer's own bands do not add up to the total it reported.
+      - name: disagrees_with_balance
+        description: The balance sheet reports an overdue amount more than 1% away from this one.
+  - name: fct_restatements
+    description: Corrections observed since collection started in December 2026.
+    columns:
+      - name: previous_version
+        data_tests: [not_null]

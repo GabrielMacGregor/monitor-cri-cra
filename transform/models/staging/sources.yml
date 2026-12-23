@@ -1,0 +1,12 @@
+sources:
+  - name: raw
+    description: CVM files as published, one set of rows per collected copy. Loaded by monitor.load.
+    tables:
+      - name: cri_reports
+      - name: cri_receivables
+      - name: cri_balance
+      - name: cri_classes
+      - name: cra_reports
+      - name: cra_receivables
+      - name: cra_balance
+      - name: cra_classes
