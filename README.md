@@ -6,8 +6,10 @@
 Versioned history of Brazilian securitization reports (CRI and CRA), built from
 [CVM open data](https://dados.cvm.gov.br/).
 
-**Status:** collection runs every week, and the delinquency model runs locally with dbt and
-DuckDB. Orchestration and the dashboard are planned and not built yet.
+**Status:** collection runs every week. The delinquency model (dbt and DuckDB) and the first Power BI
+page run locally. Orchestration is planned and not built yet.
+
+![Alerts of the month, October 2026](docs/images/alerts-of-the-month.jpg)
 
 ## Why keep versions
 
@@ -40,6 +42,7 @@ graph LR
     A["CVM files"] --> B["Bronze: every version"] --> C["Staging: typed, CRI + CRA"]
     C --> D["Report revisions"] --> E["fct_delinquency"]
     E --> H["fct_alerts"]
+    E --> I["fct_alert_movements"] --> J["Power BI"]
     D --> F["fct_restatements"]
     D --> G["dim_certificate, dim_issuer"]
 ```
@@ -47,6 +50,8 @@ graph LR
 - `fct_delinquency`: unpaid receivables by days late, per certificate and month.
 - `fct_alerts`: periods with more than 10% of the portfolio unpaid for over 90 days, and how each
   one ended.
+- `fct_alert_movements`: what happened to each alert in each month (entered, stayed, returned, left
+  or stopped reporting). It feeds the dashboard.
 - `fct_restatements`: what a report said before and after each correction. It starts empty and
   fills up as CVM replaces reports.
 
@@ -65,6 +70,16 @@ python -m monitor.load                  # load the copies into DuckDB
 dbt build --project-dir transform --profiles-dir transform
 pytest
 ```
+
+To open the dashboard, export its tables, serve them locally, then open `powerbi/monitor.pbip` in
+Power BI Desktop and refresh:
+
+```bash
+python -m monitor.export
+python -m http.server 8765 --bind 127.0.0.1 --directory data/dashboard
+```
+
+The `BaseUrl` parameter tells the report where the tables are.
 
 A local run downloads its own copies to `data/bronze/`, which Git ignores.
 

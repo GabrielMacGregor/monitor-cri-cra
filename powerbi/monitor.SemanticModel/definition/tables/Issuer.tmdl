@@ -1,0 +1,24 @@
+/// Securitization companies, with the most common recent spelling of the name.
+table Issuer
+
+	column 'Issuer CNPJ'
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: Issuer CNPJ
+
+	column Issuer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Issuer
+
+	partition Issuer = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents(BaseUrl, [RelativePath = "dim_issuer.parquet"])),
+				    Kept = Table.SelectColumns(Source, {"issuer_cnpj", "issuer_name"}),
+				    Renamed = Table.RenameColumns(Kept, {{"issuer_cnpj", "Issuer CNPJ"}, {"issuer_name", "Issuer"}})
+				in
+				    Renamed

@@ -51,6 +51,19 @@ models:
         data_tests:
           - accepted_values:
               arguments: {values: [below_limit, open, ratio_unavailable, stopped_reporting]}
+  - name: dim_month
+    description: Months with reports, marking those still being filed.
+    columns:
+      - name: reference_month
+        data_tests: [unique, not_null]
+  - name: fct_alert_movements
+    description: What happened to each alert in each month. Ignore months that are not complete.
+    columns:
+      - name: movement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [entered, stayed, returned, first_seen, left, no_usable_report]
   - name: fct_restatements
     description: Corrections observed since collection started in December 2026.
     columns:
