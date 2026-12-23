@@ -130,8 +130,8 @@ Issuers spell their own name in several ways, so the page uses the most common s
 12 months. Three typos of "Securitizadora" and one of "S.A." are corrected in `dim_issuer`.
 
 In the list of issues on alert, "≤ 2022-07" means that the first usable report was already over the
-limit, so the alert may have started earlier. In October 2026 that is the case for 21 of the 202
-alerts, and 17 of those start in July 2022, the first month of the CRI series.
+limit, so the alert may have started earlier. In October 2026 that is the case for 24 of the 202
+alerts, and 19 of those start in July 2022, the first month of the CRI series.
 
 ## Issuers are compared by number of issues, not by amount
 
