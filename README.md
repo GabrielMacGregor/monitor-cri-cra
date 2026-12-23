@@ -97,7 +97,8 @@ The reasoning behind the keys, the signal, the alert rule and the exclusions is 
 
 Open `powerbi/monitor.pbip` in Power BI Desktop and refresh. It reads the tables of the
 [`gold` release](https://github.com/GabrielMacGregor/monitor-cri-cra/releases/tag/gold), so nothing
-else has to run. If Power BI asks how to connect to github.com, choose "Anonymous".
+else has to run. The first time, Power BI asks how to connect to github.com: choose "Anonymous". If it
+then says that there are pending changes, choose "Apply changes".
 
 ## Run it
 
