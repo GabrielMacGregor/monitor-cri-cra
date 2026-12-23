@@ -1,0 +1,16 @@
+name: monitor
+version: "0.1.0"
+profile: monitor
+flags:
+  send_anonymous_usage_stats: false
+models:
+  monitor:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

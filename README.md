@@ -6,8 +6,8 @@
 Versioned history of Brazilian securitization reports (CRI and CRA), built from
 [CVM open data](https://dados.cvm.gov.br/).
 
-**Status:** the collection layer (bronze) runs every week. Modeling, orchestration and the dashboard are
-planned and not built yet.
+**Status:** collection runs every week, and the delinquency model runs locally with dbt and
+DuckDB. Orchestration and the dashboard are planned and not built yet.
 
 ## Why keep versions
 
@@ -33,14 +33,33 @@ GitHub Actions collects every Monday. The copies are kept in
 [Releases](https://github.com/GabrielMacGregor/monitor-cri-cra/releases), and the manifest is
 committed only after they are uploaded.
 
+## The model
+
+```mermaid
+graph LR
+    A["CVM files"] --> B["Bronze: every version"] --> C["Staging: typed, CRI + CRA"]
+    C --> D["Report revisions"] --> E["fct_delinquency"]
+    D --> F["fct_restatements"]
+    D --> G["dim_certificate, dim_issuer"]
+```
+
+- `fct_delinquency`: unpaid receivables by days late, per certificate and month.
+- `fct_restatements`: what a report said before and after each correction. It starts empty and
+  fills up as CVM replaces reports.
+
+The reasoning behind the keys, the signal and the exclusions is in
+[docs/decisions.md](docs/decisions.md).
+
 ## Run it
 
 ```bash
 python -m venv .venv
 .venv/Scripts/activate            # Linux/macOS: source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,model]"
 python -m monitor.collect --all-years   # first run: everything since 2019, about 35 MB
 python -m monitor.collect               # later runs: the five years CVM still updates
+python -m monitor.load                  # load the copies into DuckDB
+dbt build --project-dir transform --profiles-dir transform
 pytest
 ```
 
