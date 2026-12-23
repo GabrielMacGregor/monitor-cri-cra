@@ -1,6 +1,9 @@
 name: monitor
 version: "0.1.0"
 profile: monitor
+vars:
+  # Share of the portfolio unpaid for more than 90 days. See docs/decisions.md.
+  alert_limit: 0.10
 flags:
   send_anonymous_usage_stats: false
 models:

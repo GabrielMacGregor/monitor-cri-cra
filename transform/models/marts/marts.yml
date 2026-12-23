@@ -25,10 +25,32 @@ models:
           - relationships: {arguments: {to: ref('dim_issuer'), field: issuer_cnpj}}
       - name: unpaid_ratio
         description: Unpaid over unpaid plus not yet due. Empty when it cannot be computed.
+      - name: unpaid_over_90_ratio
+        description: Same share, counting only what is more than 90 days late.
+      - name: is_on_alert
+        description: The share over 90 days is above the limit. Empty when there is no share.
       - name: bands_match_total
         description: False when the issuer's own bands do not add up to the total it reported.
       - name: disagrees_with_balance
         description: The balance sheet reports an overdue amount more than 1% away from this one.
+  - name: fct_alerts
+    description: One row per deterioration alert, from the first report over the limit to the last.
+    columns:
+      - name: certificate_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_certificate'), field: certificate_key}}
+      - name: start_is_known
+        description: False when the certificate was already over the limit in its first report.
+      - name: is_confirmed
+        description: The alert lasted for more than one report.
+      - name: status
+        description: >
+          below_limit, open, ratio_unavailable (still reporting, but with no usable portfolio) or
+          stopped_reporting (no report in more than three months). Only below_limit is a recovery.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [below_limit, open, ratio_unavailable, stopped_reporting]}
   - name: fct_restatements
     description: Corrections observed since collection started in December 2026.
     columns:

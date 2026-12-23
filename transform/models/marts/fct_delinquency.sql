@@ -29,6 +29,12 @@ select
         when unpaid_amount >= 0 and not_due_amount >= 0 and unpaid_amount + not_due_amount > 0
             then (unpaid_amount / (unpaid_amount + not_due_amount))::double
     end as unpaid_ratio,
+    case
+        when unpaid_ratio is not null
+            then ((unpaid_91_180 + unpaid_181_360 + unpaid_over_360)
+                / (unpaid_amount + not_due_amount))::double
+    end as unpaid_over_90_ratio,
+    unpaid_over_90_ratio > {{ var('alert_limit') }}::double as is_on_alert,
     balance_overdue_amount,
     abs(unpaid_amount - balance_overdue_amount) > greatest(0.01 * unpaid_amount, 1)
         as disagrees_with_balance,
