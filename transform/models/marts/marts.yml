@@ -64,6 +64,9 @@ models:
           - accepted_values:
               arguments:
                 values: [entered, stayed, returned, first_seen, left, no_usable_report]
+      - name: alert_started_month
+        description: First report over the limit in the same alert, even if it was interrupted.
+        data_tests: [not_null]
   - name: fct_restatements
     description: Corrections observed since collection started in December 2026.
     columns:

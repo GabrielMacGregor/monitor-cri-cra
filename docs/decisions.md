@@ -81,3 +81,20 @@ month.
 
 Issuers spell their own name in several ways, so the page uses the most common spelling of the last
 12 months. Three typos of "Securitizadora" are corrected in `dim_issuer`.
+
+## Issuers are compared by number of issues, not by amount
+
+The "Alerts by issuer" page divides the issues on alert by the reports with a usable figure. Weighing
+them by portfolio value would let a filing mistake decide the ranking: in August 2025 the reported
+portfolios add up to BRL 16,953 billion, against about BRL 420 billion in the months before, because
+dozens of certificates were filed with about BRL 435 billion each.
+
+- **Reports without a usable figure have their own column.** They stay out of the share, and an issuer
+  with many of them has a share that says less: 60 of the 111 reports of one issuer in October 2026
+  have no portfolio.
+- **The list is sorted by issues on alert, not by share.** One issuer has three alerts in
+  three usable reports. That is 100%, but says little next to an issuer with hundreds of reports.
+- **An issue counts for the issuer that filed that month's report.** After a transfer, earlier months
+  stay with the previous issuer, so an issuer's share can change without any new delay.
+- A high share describes the issues a company administers. It does not measure the company's own
+  finances.

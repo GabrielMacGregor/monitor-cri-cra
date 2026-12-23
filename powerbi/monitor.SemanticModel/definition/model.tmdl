@@ -9,6 +9,7 @@ model Model
 annotation __PBI_TimeIntelligenceEnabled = 0
 
 ref table Movements
+ref table Filings
 ref table Certificate
 ref table Issuer
 ref table Month

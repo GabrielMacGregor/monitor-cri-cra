@@ -6,10 +6,13 @@
 Versioned history of Brazilian securitization reports (CRI and CRA), built from
 [CVM open data](https://dados.cvm.gov.br/).
 
-**Status:** collection runs every week. The delinquency model (dbt and DuckDB) and the first Power BI
-page run locally. Orchestration is planned and not built yet.
+**Status:** collection runs every week. The delinquency model (dbt and DuckDB) and two Power BI
+pages run locally. Orchestration is planned and not built yet.
 
 ![Alerts of the month, October 2026](docs/images/alerts-of-the-month.jpg)
+
+A second page, "Alerts by issuer", compares securitization companies. Selecting one shows its history
+and its issues on alert.
 
 ## Why keep versions
 
@@ -43,6 +46,7 @@ graph LR
     C --> D["Report revisions"] --> E["fct_delinquency"]
     E --> H["fct_alerts"]
     E --> I["fct_alert_movements"] --> J["Power BI"]
+    E --> J
     D --> F["fct_restatements"]
     D --> G["dim_certificate, dim_issuer"]
 ```
