@@ -4,7 +4,7 @@ import pytest
 
 duckdb = pytest.importorskip("duckdb")
 
-from monitor.web import MOVEMENTS, build, last_check  # noqa: E402
+from monitor.web import MOVEMENTS, build, last_check, main  # noqa: E402
 
 
 @pytest.fixture
@@ -59,3 +59,12 @@ def test_last_check_comes_from_the_manifest(tmp_path):
     assert last_check(manifest) is None
     manifest.write_text('{"run_id": "20261222T010101Z"}\n{"run_id": "20261223T134505Z"}\n')
     assert last_check(manifest) == "2026-12-23"
+
+
+def test_writes_the_latest_complete_month_for_the_story(tables, tmp_path, monkeypatch):
+    target = tmp_path / "data.json"
+    command = ["web", "--tables", tables, "--manifest", str(tmp_path / "none"), "--target"]
+    monkeypatch.setattr("sys.argv", [*command, str(target)])
+    assert main() == 0
+    assert json.loads(target.read_text(encoding="utf-8"))["latest"] == "2026-10"
+    assert json.loads((tmp_path / "latest.json").read_text()) == {"latest": "2026-10"}
