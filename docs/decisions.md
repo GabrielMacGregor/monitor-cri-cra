@@ -35,6 +35,19 @@ field since 2019.
 so are figures that change without one or change back. `fct_restatements` is empty until CVM
 replaces a report after the first collection.
 
+## Gold is rebuilt from scratch and published only if it passes
+
+Each build starts from every stored copy, so nothing depends on the previous build and any published
+table can be reproduced. Silver and the DuckDB file are not published, for the same reason.
+
+- A failed dbt test stops the publication, and the previous tables stay in the `gold` release.
+- So does a fall of more than 1% in the number of reports. Every version is kept, so the number only
+  falls when the model changes or something went wrong. When the fall is intended, the workflow is
+  run by hand with "Publish even if there are fewer reports than before".
+- Pull requests that change the model build it with the real data too, but publish nothing.
+- The files are replaced one at a time. A refresh during those seconds could mix two builds, which
+  the next refresh corrects.
+
 ## Bad figures are marked, not fixed
 
 - The unpaid ratio is empty when an amount is missing or negative, when there is no portfolio, or

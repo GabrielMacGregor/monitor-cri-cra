@@ -40,6 +40,11 @@ GitHub Actions collects every Monday. The copies are kept in
 [Releases](https://github.com/GabrielMacGregor/monitor-cri-cra/releases), and the manifest is
 committed only after they are uploaded.
 
+After each collection, and whenever the model changes, GitHub Actions rebuilds silver and gold from
+every stored copy and runs the dbt tests on the real data. If they pass, the tables the report reads
+are published in the [`gold` release](https://github.com/GabrielMacGregor/monitor-cri-cra/releases/tag/gold).
+If anything fails, the previous tables stay there.
+
 ## The model
 
 The data goes through the three layers of a medallion architecture:
@@ -116,5 +121,6 @@ A local run downloads its own copies to `data/bronze/`, which Git ignores.
 ## Data license
 
 The reports belong to CVM (Comissão de Valores Mobiliários) and are published under the
-[Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). The files in Releases
-are unmodified copies. Figures are as reported by the issuers and are not investment advice.
+[Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). The files in the
+`bronze` releases are unmodified copies. The tables in the `gold` release are derived from them and
+under the same license. Figures are as reported by the issuers and are not investment advice.

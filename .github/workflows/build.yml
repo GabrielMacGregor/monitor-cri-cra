@@ -1,0 +1,112 @@
+name: Silver and gold
+
+# Rebuilds both layers from every stored copy, runs the dbt tests on the real data and publishes
+# the tables the Power BI report reads. Pull requests do everything except publish.
+on:
+  workflow_run:
+    workflows: [Weekly collection]
+    types: [completed] # even if a file failed: the versions that arrived are already stored
+  push:
+    branches: [main]
+    paths: &paths
+      - .github/workflows/build.yml
+      - pyproject.toml
+      - src/**
+      - transform/**
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      allow_fewer:
+        description: Publish even if there are fewer reports than before
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # only the last step writes, and never in a pull request
+
+concurrency:
+  group: gold-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash # turns on pipefail
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The collection has just committed the manifest there.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[model]"
+
+      - name: Download every stored copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/releases" \
+            --jq '.[] | select(.tag_name | startswith("bronze-")) | .tag_name' > tags.txt
+          while read -r tag; do
+            gh release download "$tag" --pattern '*.zip' --dir data/bronze
+          done < tags.txt
+          # The manifest is committed after the upload, so every copy it lists must be here.
+          jq -r 'select(.status == "new_version") | .path | sub("^bronze/"; "")' \
+            data/manifest.jsonl | sort > expected.txt
+          ls data/bronze | sort > found.txt
+          missing=$(comm -23 expected.txt found.txt)
+          if [ -n "$missing" ]; then echo "::error::Copies missing: $missing"; exit 1; fi
+          echo "$(wc -l < found.txt) copies"
+
+      - run: python -m monitor.load
+      - run: dbt build --project-dir transform --profiles-dir transform
+      - run: python -m monitor.export
+
+      - name: Compare with the published tables
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A pull request only shows a warning, because losing reports may be its purpose.
+          ALLOW: ${{ (github.event_name == 'pull_request' || inputs.allow_fewer) && '--allow-fewer' || '' }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/releases" \
+            --jq '.[] | select(.tag_name == "gold") | .assets[].name' > published.txt
+          if grep -qx fct_delinquency.parquet published.txt; then
+            gh release download gold --pattern fct_delinquency.parquet --dir published
+          fi
+          python -m monitor.check --published published $ALLOW
+
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          checked=$(tail -n 1 data/manifest.jsonl | jq -r '.run_id[0:8] | strptime("%Y%m%d") | strftime("%Y-%m-%d")')
+          cat > notes.md <<EOF
+          Tables of the gold layer, replaced after every build. The report in \`powerbi/\` reads them.
+
+          - Built on $(date -u '+%Y-%m-%d %H:%M') UTC from commit $(git rev-parse --short HEAD).
+          - CVM files last checked on $checked.
+
+          Derived from CVM open data (dados.cvm.gov.br) and published under the same license, the
+          [ODbL](https://opendatacommons.org/licenses/odbl/). Figures are as reported by the issuers
+          and are not investment advice.
+          EOF
+          if ! gh release view gold > /dev/null 2>&1; then
+            gh release create gold --latest=false --title "Gold tables" --notes-file notes.md
+          fi
+          for attempt in 1 2 3; do
+            gh release upload gold data/dashboard/*.parquet --clobber && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep 10
+          done
+          gh release edit gold --notes-file notes.md
