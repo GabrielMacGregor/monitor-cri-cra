@@ -1,5 +1,5 @@
 sources:
-  - name: raw
+  - name: bronze
     description: CVM files as published, one set of rows per collected copy. Loaded by monitor.load.
     tables:
       - name: cri_reports

@@ -33,7 +33,7 @@ COPY_NAME = re.compile(r"(?P<dataset>cri|cra)_(?P<year>\d{4})_(?P<run_id>\d{8}T\
 
 
 def load(bronze: Path, database: Path) -> dict[str, int]:
-    """Rebuild the raw schema from the stored copies and return the rows per table."""
+    """Rebuild the bronze schema from the stored copies and return the rows per table."""
     copies = [(p, m) for p in sorted(bronze.glob("*.zip")) if (m := COPY_NAME.fullmatch(p.name))]
     missing = TABLES.keys() - {m["dataset"] for _, m in copies}
     if missing:
@@ -51,13 +51,13 @@ def load(bronze: Path, database: Path) -> dict[str, int]:
                     target = Path(folder) / f"{match['dataset']}_{table}" / f"{path.stem}.csv"
                     target.parent.mkdir(exist_ok=True)
                     target.write_text(text, encoding="utf-8", newline="")
-        db.execute("create schema if not exists raw")
+        db.execute("create schema if not exists bronze")
         for dataset, tables in TABLES.items():
             for table in tables:
                 name = f"{dataset}_{table}"
                 db.execute(
                     f"""
-                    create or replace table raw.{name} as
+                    create or replace table bronze.{name} as
                     select
                         * exclude (filename),
                         strptime(regexp_extract(filename, '\\d{{8}}T\\d{{6}}Z'), '%Y%m%dT%H%M%SZ')
@@ -68,7 +68,7 @@ def load(bronze: Path, database: Path) -> dict[str, int]:
                     """,
                     [(Path(folder) / name / "*.csv").as_posix()],
                 )
-                counts[name] = db.execute(f"select count(*) from raw.{name}").fetchone()[0]
+                counts[name] = db.execute(f"select count(*) from bronze.{name}").fetchone()[0]
     return counts
 
 
@@ -78,7 +78,7 @@ def main() -> int:
     parser.add_argument("--database", type=Path, default=Path("data/warehouse.duckdb"))
     args = parser.parse_args()
     for name, rows in load(args.bronze, args.database).items():
-        print(f"raw.{name:<16} {rows:>9,} rows")
+        print(f"bronze.{name:<16} {rows:>9,} rows")
     return 0
 
 

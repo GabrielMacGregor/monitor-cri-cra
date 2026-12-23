@@ -40,15 +40,39 @@ committed only after they are uploaded.
 
 ## The model
 
+The data goes through the three layers of a medallion architecture:
+
+| Layer | Where | What it holds |
+|---|---|---|
+| Bronze | Releases, `data/manifest.jsonl` and the `bronze` schema | Every version of the CVM files, unchanged |
+| Silver | `silver` schema (dbt `staging` and `intermediate`) | Typed data, CRI and CRA together, one row per report revision |
+| Gold | `gold` schema (dbt `marts`) | Facts and dimensions ready for analysis |
+
 ```mermaid
 graph LR
-    A["CVM files"] --> B["Bronze: every version"] --> C["Staging: typed, CRI + CRA"]
-    C --> D["Report revisions"] --> E["fct_delinquency"]
-    E --> H["fct_alerts"]
-    E --> I["fct_alert_movements"] --> J["Power BI"]
-    E --> J
-    D --> F["fct_restatements"]
-    D --> G["dim_certificate, dim_issuer"]
+    A["CVM files"] --> B
+    subgraph bronze [Bronze]
+        B["Every version"]
+    end
+    subgraph silver [Silver]
+        C["Typed, CRI + CRA"] --> D["Report revisions"]
+    end
+    subgraph gold [Gold]
+        E["fct_delinquency"] --> H["fct_alerts"]
+        E --> I["fct_alert_movements"]
+        E --> K["dim_month"]
+        H --> I
+        F["fct_restatements"]
+        G["dim_certificate, dim_issuer"]
+    end
+    B --> C
+    D --> E
+    D --> F
+    D --> G
+    E --> J["Power BI"]
+    G --> J
+    I --> J
+    K --> J
 ```
 
 - `fct_delinquency`: unpaid receivables by days late, per certificate and month.
