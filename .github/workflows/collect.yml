@@ -1,0 +1,80 @@
+name: Weekly collection
+
+# CVM refreshes these files on Sundays. New versions go to a GitHub Release and the manifest is
+# committed only after the upload, so a failed upload is simply collected again next time.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      all_years:
+        description: Check every year since 2019
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collection
+
+defaults:
+  run:
+    shell: bash # turns on pipefail
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: List the copies already in Releases
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.tag_name | startswith("bronze-")) | .id' > releases.txt
+          while read -r id; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets" \
+              --jq '.[] | select(.state == "uploaded") | .name'
+          done < releases.txt > stored.txt
+          echo "$(wc -l < stored.txt) copies stored"
+
+      - name: Collect
+        id: collect
+        continue-on-error: true # save what worked first; the last step fails the job
+        env:
+          PYTHONPATH: src
+          ALL_YEARS: ${{ inputs.all_years && '--all-years' || '' }}
+        run: python -m monitor.collect --stored stored.txt $ALL_YEARS
+
+      - name: Upload new versions
+        run: |
+          shopt -s nullglob
+          files=(data/bronze/*.zip)
+          if [ ${#files[@]} -eq 0 ]; then echo "No new versions"; exit 0; fi
+          tag="bronze-$(date -u +%Y)"
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" \
+            --title "Report versions collected in $(date -u +%Y)" \
+            --notes "Unmodified CVM files (dados.cvm.gov.br), under the ODbL license."
+          gh release upload "$tag" "${files[@]}"
+
+      - name: Commit the manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/manifest.jsonl
+          git commit -m "data: collection of $(date -u +%Y-%m-%d)"
+          git pull --rebase
+          git push
+
+      - name: Report collection failure
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::At least one file failed. See the Collect step."
+          exit 1
