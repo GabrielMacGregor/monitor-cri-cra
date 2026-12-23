@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O atraso voltou ao agro</title>
+<meta name="description" content="A parcela de CRA com atraso grave quase dobrou em dois anos. Uma reportagem de dados com os relatórios públicos da CVM.">
+<style>
+:root{color-scheme:light;--page:#fff;--soft:#f5f6f7;--ink:#191919;--ink-2:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;
+--cra:#257de0;--cri:#f47230;--mute:#9a9a9a;--deep:#0f4a96;--pale:#84b9f3;--idle:#dcdfe3;--link:#1b64be;
+--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--soft:#232425;--ink:#efefef;--ink-2:#a8a8a8;--grid:#303030;--axis:#474747;
+--cra:#338ced;--cri:#e76624;--mute:#8a8a8a;--deep:#9dc8f7;--pale:#2370cd;--idle:#383a3d;--link:#84b9f3}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.1875rem/1.65 var(--serif)}
+html[data-lang=pt] [lang=en],html[data-lang=en] [lang=pt]{display:none!important}
+a{color:var(--link);text-underline-offset:.15em}
+:focus-visible{outline:2px solid var(--cra);outline-offset:3px;border-radius:2px}
+.col{max-width:42rem;margin-inline:auto;padding-inline:1.25rem}
+.wide{max-width:70rem;margin-inline:auto;padding-inline:1.25rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.75rem;font:500 .875rem/1.3 var(--sans);border-bottom:1px solid var(--grid)}
+.bar a{color:var(--ink);text-decoration:none}
+.langs{display:flex;gap:.25rem}
+.langs button{font:inherit;color:var(--ink-2);background:none;border:0;padding:.5rem .7rem;min-height:2.5rem;border-radius:4px;cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);background:var(--soft);font-weight:650}
+header.top{padding-block:clamp(2.5rem,7vw,5rem) 1.5rem}
+h1{font-size:clamp(2.6rem,8.5vw,5rem);line-height:1.02;letter-spacing:-.025em;margin:0 0 1.25rem;font-weight:700;text-wrap:balance}
+.dek{font-size:clamp(1.2rem,2.6vw,1.45rem);line-height:1.45;color:var(--ink-2);margin:0 0 1.5rem;text-wrap:pretty}
+.by{font:400 .9rem/1.5 var(--sans);color:var(--ink-2);margin:0}
+h2{font-size:clamp(1.65rem,4vw,2.15rem);line-height:1.15;letter-spacing:-.015em;margin:4.5rem 0 1rem;text-wrap:balance}
+p{margin:0 0 1.25rem;text-wrap:pretty}
+.note{background:var(--soft);border-radius:6px;padding:1.25rem 1.4rem;margin:2rem 0;font:400 1rem/1.55 var(--sans)}
+.note p:last-child{margin:0}
+figure{margin:2.25rem 0 2.5rem;font-family:var(--sans)}
+figcaption{margin-bottom:.9rem}
+figcaption strong{display:block;font-size:1.1rem;line-height:1.35}
+figcaption span{color:var(--ink-2);font-size:.93rem;line-height:1.45;display:block;margin-top:.2rem}
+.src{color:var(--ink-2);font-size:.82rem;line-height:1.45;margin:.6rem 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;font-size:.9rem;line-height:1.4;margin:0 0 .8rem;padding:0;list-style:none}
+.legend li{display:flex;gap:.45rem}.legend i{flex:none;margin-top:.7em;translate:0 -50%}
+.legend .sq{width:.75rem;height:.75rem;border-radius:2px}.legend .ln{width:1.1rem;height:3px;border-radius:2px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--sans);fill:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+svg text.v{fill:var(--ink);font-weight:650;font-size:13.5px}
+.plot{position:relative}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--page);border:1px solid var(--axis);border-radius:5px;padding:.5rem .65rem;font-size:.84rem;line-height:1.45;white-space:nowrap;box-shadow:0 3px 12px rgb(0 0 0/.14);opacity:0;z-index:2}
+.tip b{font-weight:650}.tip div{color:var(--ink-2)}.tip div b{color:var(--ink)}
+.tip i{display:inline-block;width:.8rem;height:3px;border-radius:2px;margin-right:.4rem;vertical-align:middle}
+details{margin-top:.7rem;font-size:.9rem}
+summary{cursor:pointer;color:var(--link);padding-block:.35rem}
+.scroll{max-height:19rem;overflow:auto;border:1px solid var(--grid);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.86rem}
+th,td{padding:.4rem .7rem;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--page);font-weight:650}
+.rows{margin:0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:minmax(8rem,15rem) 1fr;gap:.2rem 1rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--grid);font-size:.97rem;line-height:1.35}
+.rows small{display:block;color:var(--ink-2);font-size:.84rem}
+.track{display:flex;align-items:center;gap:.55rem;font-weight:650}
+.track i{height:18px;border-radius:0 4px 4px 0;background:var(--cra);min-width:3px}
+.track i.dim{background:var(--mute)}
+.story{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:3.5rem;margin-top:1.5rem}
+.stick{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;justify-content:center}
+.stick figure{margin:0}
+.steps{padding-block:28vh 40vh}
+.step{margin-bottom:58vh;padding-left:1.2rem;border-left:3px solid var(--grid);transition:border-color .25s}
+.step:last-child{margin-bottom:0}
+.step.on{border-color:var(--cra)}
+.step h3{font:650 .95rem/1.4 var(--sans);margin:0 0 .15rem;color:var(--ink-2)}
+.step .big{font:650 2.6rem/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 .5rem}
+.step p{margin:0 0 .8rem;font-size:1.08rem;line-height:1.55}
+.refs{font:400 .97rem/1.6 var(--sans);padding-left:1.2rem}.refs li{margin-bottom:.7rem}
+footer{border-top:1px solid var(--grid);margin-top:4.5rem;padding-block:1.75rem 3.5rem;font:400 .92rem/1.6 var(--sans);color:var(--ink-2)}
+@media (max-width:52rem){
+ body{font-size:1.11rem}
+ .story{display:block}
+ .stick{height:auto;background:var(--page);padding-block:.75rem .5rem;border-bottom:1px solid var(--grid);z-index:3}
+ .stick .src,.stick details,.stick figcaption span{display:none}
+ .steps{padding-block:3rem 4rem}.step{margin-bottom:42vh}
+ .rows li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{.stick{position:static;height:auto}.steps{padding:0}.step{margin-bottom:1rem}.langs{display:none}}
+</style>
+</head>
+<body>
+<div class="wide bar">
+  <a href="https://github.com/GabrielMacGregor/monitor-cri-cra">CRI/CRA Monitor</a>
+  <div class="langs" role="group" aria-label="Idioma / Language">
+    <button type="button" data-set="pt" aria-pressed="true">Português</button>
+    <button type="button" data-set="en" aria-pressed="false">English</button>
+  </div>
+</div>
+
+<main>
+<header class="top col">
+  <h1><span lang="pt">O atraso voltou ao agro</span><span lang="en">Late payments are back in Brazilian farm credit</span></h1>
+  <p class="dek" lang="pt">A parcela de títulos do agronegócio com atraso grave quase dobrou em dois anos e alcançou a dos títulos imobiliários. Mas um dos saltos dessa curva não é o que parece.</p>
+  <p class="dek" lang="en">The share of agribusiness securities in serious arrears almost doubled in two years and caught up with real estate. But one of the jumps in that curve is not what it seems.</p>
+  <p class="by" lang="pt">Gabriel Mac Gregor · Dezembro de 2026 · Relatórios de outubro de 2026, coletados da CVM em 23 de dezembro</p>
+  <p class="by" lang="en">Gabriel Mac Gregor · December 2026 · October 2026 reports, collected from the CVM on 23 December</p>
+</header>
+
+<section class="col">
+  <p lang="pt">Em outubro de 2026, 578 emissões de CRA, os certificados de recebíveis do agronegócio, entregaram à CVM um relatório que permite medir o atraso. Em 42 delas, mais de 10% da carteira estava vencida e sem pagamento havia mais de 90 dias. É uma em cada 14.</p>
+  <p lang="en">In October 2026, 578 issues of CRA, Brazil's agribusiness receivables certificates, sent the securities regulator (CVM) a report that allows arrears to be measured. In 42 of them, more than 10% of the portfolio had been overdue and unpaid for more than 90 days. That is one in 14.</p>
+  <p lang="pt">Na maioria desses casos, o problema não é uma fatia da carteira. Em 28 das 42, o relatório mostra praticamente a carteira inteira vencida.</p>
+  <p lang="en">In most of those cases the problem is not a slice of the portfolio. In 28 of the 42, the report shows practically the whole portfolio overdue.</p>
+  <figure>
+    <figcaption>
+      <strong lang="pt">Cada quadrado é uma emissão de CRA</strong><strong lang="en">Each square is one CRA issue</strong>
+      <span lang="pt">578 emissões com relatório utilizável em outubro de 2026</span><span lang="en">578 issues with a usable report in October 2026</span>
+    </figcaption>
+    <ul class="legend" id="squares-legend"></ul>
+    <div id="squares"></div>
+  </figure>
+  <div class="note">
+    <p lang="pt"><strong>O que é um CRA.</strong> É um título que adianta dinheiro a produtores, cooperativas e empresas do campo. Quem investe recebe conforme a dívida é paga. A securitizadora monta a emissão, administra e envia um relatório por mês à CVM. O CRI faz o mesmo com dívidas imobiliárias.</p>
+    <p lang="pt"><strong>O que chamamos de alerta.</strong> Mais de 10% da carteira vencida e não paga há mais de 90 dias. É um critério deste projeto, não da CVM.</p>
+    <p lang="en"><strong>What a CRA is.</strong> A security that advances money to farmers, cooperatives and agribusiness companies. Investors are paid as the debt is repaid. A securitization company sets up the issue, runs it and sends a monthly report to the CVM. A CRI does the same with real estate debt.</p>
+    <p lang="en"><strong>What we call an alert.</strong> More than 10% of the portfolio overdue and unpaid for more than 90 days. This is the project's own rule, not the CVM's.</p>
+  </div>
+  <h2><span lang="pt">A curva desceu, ficou parada e voltou a subir</span><span lang="en">The curve fell, went flat and rose again</span></h2>
+  <p lang="pt">O agro já esteve pior nessa conta. O que mudou foi o tamanho do mercado e a velocidade da volta.</p>
+  <p lang="en">Farm credit has scored worse on this measure before. What changed is the size of the market and the speed of the return.</p>
+</section>
+
+<section class="wide story">
+  <div class="stick">
+    <figure>
+      <figcaption>
+        <strong lang="pt">Parcela das emissões em alerta</strong><strong lang="en">Share of issues on alert</strong>
+        <span lang="pt">% das emissões com relatório utilizável, por mês. Os dados de CRI começam em julho de 2022.</span><span lang="en">% of issues with a usable report, by month. CRI data starts in July 2022.</span>
+      </figcaption>
+      <ul class="legend" id="share-legend"></ul>
+      <div class="plot" id="share"></div>
+      <div id="share-table"></div>
+    </figure>
+  </div>
+  <div class="steps">
+    <div class="step" data-month="2020-03">
+      <h3><span lang="pt">Março de 2020</span><span lang="en">March 2020</span></h3>
+      <p class="big"><span lang="pt">12,4%</span><span lang="en">12.4%</span></p>
+      <p lang="pt">O pico da série. Eram 16 alertas em apenas 129 emissões, e poucos casos bastavam para mexer na taxa.</p>
+      <p lang="en">The highest point of the series. There were 16 alerts in only 129 issues, so a few cases were enough to move the rate.</p>
+    </div>
+    <div class="step" data-month="2022-05">
+      <h3><span lang="pt">Maio de 2022</span><span lang="en">May 2022</span></h3>
+      <p class="big"><span lang="pt">1,2%</span><span lang="en">1.2%</span></p>
+      <p lang="pt">O ponto mais baixo. O número de emissões mais que dobrou, para 323, e o de alertas caiu para quatro. A taxa ficou abaixo de 4% até março de 2025.</p>
+      <p lang="en">The lowest point. The number of issues more than doubled, to 323, while alerts fell to four. The rate stayed below 4% until March 2025.</p>
+    </div>
+    <div class="step" data-month="2025-09">
+      <h3><span lang="pt">Setembro de 2025</span><span lang="en">September 2025</span></h3>
+      <p class="big"><span lang="pt">8,0%</span><span lang="en">8.0%</span></p>
+      <p lang="pt">Em um único mês, os alertas foram de 32 para 51. Guarde este ponto: voltaremos a ele.</p>
+      <p lang="en">In a single month, alerts went from 32 to 51. Keep this point in mind: we will come back to it.</p>
+    </div>
+    <div class="step" data-month="2026-10">
+      <h3><span lang="pt">Outubro de 2026</span><span lang="en">October 2026</span></h3>
+      <p class="big"><span lang="pt">7,3%</span><span lang="en">7.3%</span></p>
+      <p lang="pt">O agro empata com o setor imobiliário, que tem 7,1%. Quatro anos antes, a distância era de 2,2% para 10,0%. Ela fechou pelos dois lados: os CRA pioraram e os CRI melhoraram.</p>
+      <p lang="pt">O caminho não foi reto. Em junho, a taxa dos CRA chegou a cair para 3,7%, e voltou a subir a partir de julho.</p>
+      <p lang="en">Farm credit is level with real estate, at 7.1%. Four years earlier the gap was 2.2% against 10.0%. It closed from both sides: CRA got worse and CRI got better.</p>
+      <p lang="en">The path was not straight. In June the CRA rate fell as low as 3.7%, then rose again from July.</p>
+    </div>
+  </div>
+</section>
+
+<section class="col">
+  <h2><span lang="pt">O valor triplicou, e está concentrado</span><span lang="en">The amount tripled, and it is concentrated</span></h2>
+  <p lang="pt">Em outubro de 2024, as emissões de CRA em alerta somavam R$ 1,4 bilhão vencido há mais de 90 dias. Dois anos depois, somam R$ 4,2 bilhões, o maior valor desde janeiro de 2024.</p>
+  <p lang="en">In October 2024, CRA issues on alert added up to R$1.4 billion overdue for more than 90 days. Two years later the total is R$4.2 billion, the highest since January 2024.</p>
+  <p lang="pt">Dez emissões respondem por 70% desse dinheiro. Uma só, de R$ 932 milhões, entrou em alerta em outubro e pesa 22%. Ela explica parte da última subida, mas não a tendência: sem a maior emissão de cada mês, o valor ainda teria ido de R$ 842 milhões para R$ 3,2 bilhões.</p>
+  <p lang="en">Ten issues account for 70% of that money. A single one, worth R$932 million, went on alert in October and makes up 22%. It explains part of the latest rise, but not the trend: without the largest issue of each month, the amount would still have gone from R$842 million to R$3.2 billion.</p>
+  <figure>
+    <figcaption>
+      <strong lang="pt">Valor vencido há mais de 90 dias nos CRA em alerta</strong><strong lang="en">Amount overdue for more than 90 days in CRA on alert</strong>
+      <span lang="pt">R$ bilhões, por mês</span><span lang="en">R$ billion, by month</span>
+    </figcaption>
+    <ul class="legend" id="amounts-legend"></ul>
+    <div class="plot" id="amounts"></div>
+    <p class="src" lang="pt">A série começa em 2024 porque os valores anteriores não são comparáveis. O motivo está no fim da página.</p>
+    <p class="src" lang="en">The series starts in 2024 because earlier amounts are not comparable. The reason is at the end of the page.</p>
+    <div id="amounts-table"></div>
+  </figure>
+
+  <h2><span lang="pt">O salto que não é o que parece</span><span lang="en">The jump that is not what it seems</span></h2>
+  <p lang="pt">Voltemos a setembro de 2025. Quase todo o salto daquele mês vem de uma única securitizadora, a Canal, que passou de 3 para 21 emissões em alerta de uma vez.</p>
+  <p lang="en">Back to September 2025. Almost all of that month's jump comes from a single securitization company, Canal, which went from 3 to 21 issues on alert at once.</p>
+  <p lang="pt">Os relatórios têm um traço em comum. Nas 21 emissões, o valor informado como vencido naquele mês é idêntico ao informado como a vencer, como se o mesmo saldo tivesse sido escrito em dois campos. Em abril de 2026, 18 delas saíram do alerta juntas, com o atraso de volta a zero.</p>
+  <p lang="en">The reports have something in common. In all 21 issues, the amount reported as overdue that month is identical to the amount reported as not yet due, as if the same balance had been written in two fields. In April 2026, 18 of them left the alert together, with overdue amounts back to zero.</p>
+  <p lang="pt">O padrão sugere erro de preenchimento, mas os dados públicos não permitem confirmar. Por isso refizemos a conta sem a Canal. A alta fica mais lenta e não desaparece: 3,7% em outubro de 2024, 5,1% em 2025 e 6,1% em 2026.</p>
+  <p lang="en">The pattern suggests a filing error, but public data cannot confirm it. So we redid the calculation without Canal. The rise is slower and does not go away: 3.7% in October 2024, 5.1% in 2025 and 6.1% in 2026.</p>
+  <figure>
+    <figcaption>
+      <strong lang="pt">CRA em alerta, com e sem a Canal</strong><strong lang="en">CRA on alert, with and without Canal</strong>
+      <span lang="pt">% das emissões com relatório utilizável, por mês</span><span lang="en">% of issues with a usable report, by month</span>
+    </figcaption>
+    <ul class="legend" id="without-legend"></ul>
+    <div class="plot" id="without"></div>
+    <div id="without-table"></div>
+  </figure>
+  <p lang="pt">A história tem um segundo capítulo. Em julho de 2026, cinco dessas emissões voltaram ao alerta, agora com relatórios coerentes: a carteira toda aparece vencida, nada aparece a vencer, e outro campo do formulário repete o valor em atraso. Em outubro, a Canal tinha oito emissões em alerta.</p>
+  <p lang="en">The story has a second chapter. In July 2026, five of those issues went back on alert, this time with consistent reports: the whole portfolio is overdue, nothing is left to fall due, and another field of the form repeats the overdue amount. In October, Canal had eight issues on alert.</p>
+
+  <h2><span lang="pt">Quem informa os atrasos</span><span lang="en">Who reports the arrears</span></h2>
+  <p lang="pt">Sete securitizadoras concentram os 42 alertas. A Eco lidera em número, com 17, mas também administra a maior base: 199 emissões. Em proporção, chamam atenção a Província, com 7 de 10, e a Reit, com 5 de 6.</p>
+  <p lang="en">Seven securitization companies account for the 42 alerts. Eco has the most, 17, but it also runs the largest base: 199 issues. In proportion, Província stands out with 7 of 10, and Reit with 5 of 6.</p>
+  <figure>
+    <figcaption>
+      <strong lang="pt">Emissões de CRA em alerta, por securitizadora</strong><strong lang="en">CRA issues on alert, by securitization company</strong>
+      <span lang="pt">Outubro de 2026</span><span lang="en">October 2026</span>
+    </figcaption>
+    <ul class="rows" id="issuers"></ul>
+    <p class="src" lang="pt">A securitizadora administra a emissão e envia o relatório. Quem deve são os produtores e as empresas que tomaram o crédito. Um número alto aqui não significa que a securitizadora tenha problemas financeiros.</p>
+    <p class="src" lang="en">The securitization company runs the issue and files the report. The debt belongs to the farmers and companies that took the credit. A high number here does not mean the securitization company is in financial trouble.</p>
+  </figure>
+
+  <h2><span lang="pt">Quem entra demora a sair</span><span lang="en">Once in, slow to leave</span></h2>
+  <p lang="pt">Em outubro de 2025, 53 emissões de CRA estavam em alerta. Um ano depois, 28 estão em alerta. Só 11 ficaram abaixo do limite, e oito dessas são da Canal, cujo atraso talvez nem existisse. Fora dela, a melhora se resume a três em 32.</p>
+  <p lang="en">In October 2025, 53 CRA issues were on alert. A year later, 28 are on alert. Only 11 fell below the limit, and eight of those belong to Canal, whose arrears may never have existed. Outside Canal, the improvement comes down to three in 32.</p>
+  <figure>
+    <figcaption>
+      <strong lang="pt">Onde estão, um ano depois, os 53 alertas de outubro de 2025</strong><strong lang="en">Where the 53 alerts of October 2025 are a year later</strong>
+      <span lang="pt">Situação em outubro de 2026, em número de emissões</span><span lang="en">Status in October 2026, in number of issues</span>
+    </figcaption>
+    <ul class="rows" id="later"></ul>
+  </figure>
+
+  <h2><span lang="pt">Fora dos relatórios</span><span lang="en">Beyond the reports</span></h2>
+  <p lang="pt">A alta acompanha um período difícil no campo. O agronegócio fez 1.990 pedidos de recuperação judicial em 2025, o maior número desde que a <a href="https://www.serasaexperian.com.br/sala-de-imprensa/agronegocios/recuperacao-judicial-agro-fecha-2025-com-quase-2-mil-solicitacoes-do-recurso-e-registra-maior-acumulado-da-serie-historica-revela-serasa-experian/">Serasa Experian</a> começou a contar, em 2021. O ritmo cedeu no segundo trimestre de 2026, com <a href="https://www.serasaexperian.com.br/sala-de-imprensa/agronegocios/recuperacao-judicial-agronegocio-marca-retracao-de-20-na-demanda-pelo-recurso-de-acordo-com-indicador-da-serasa-experian/">448 pedidos</a>, 20,7% menos que um ano antes. O crédito segue caro: a taxa Selic termina o ano em <a href="https://www.bcb.gov.br/content/copom/atascopom/Copom283-not20261209283.pdf">13,75%</a>.</p>
+  <p lang="en">The rise comes with hard times in the countryside. Brazilian agribusiness filed 1,990 requests for court-supervised reorganization in 2025, the most since <a href="https://www.serasaexperian.com.br/sala-de-imprensa/agronegocios/recuperacao-judicial-agro-fecha-2025-com-quase-2-mil-solicitacoes-do-recurso-e-registra-maior-acumulado-da-serie-historica-revela-serasa-experian/">Serasa Experian</a> began counting in 2021. The pace eased in the second quarter of 2026, with <a href="https://www.serasaexperian.com.br/sala-de-imprensa/agronegocios/recuperacao-judicial-agronegocio-marca-retracao-de-20-na-demanda-pelo-recurso-de-acordo-com-indicador-da-serasa-experian/">448 requests</a>, 20.7% fewer than a year earlier. Credit is still expensive: the central bank's Selic rate ends the year at <a href="https://www.bcb.gov.br/content/copom/atascopom/Copom283-not20261209283.pdf">13.75%</a>.</p>
+  <p lang="pt">Outro levantamento chega perto por um caminho diferente. A Vitrify, que analisou os documentos das emissões, encontrou sinais de estresse em cerca de 7% do saldo devedor dos CRA em 2026, <a href="https://www.theagribiz.com/credito-rural/qual-e-o-tamanho-do-stress-no-mercado-de-cras-a-vitrify-fez-as-contas/">segundo o The AgriBiz</a>. As medidas não são iguais: a deles conta dinheiro e menções em documentos; a nossa conta emissões e atraso informado.</p>
+  <p lang="en">Another survey gets close by a different route. Vitrify, which analysed the documents of each issue, found signs of stress in about 7% of the outstanding CRA balance in 2026, <a href="https://www.theagribiz.com/credito-rural/qual-e-o-tamanho-do-stress-no-mercado-de-cras-a-vitrify-fez-as-contas/">according to The AgriBiz</a>. The two measures differ: theirs counts money and mentions in documents, ours counts issues and reported arrears.</p>
+  <p lang="pt">Nada disso prova causa. Os relatórios mostram onde o atraso apareceu, não por quê.</p>
+  <p lang="en">None of this proves a cause. The reports show where arrears appeared, not why.</p>
+
+  <h2><span lang="pt">O que estes números não dizem</span><span lang="en">What these numbers do not say</span></h2>
+  <ul class="refs" lang="pt">
+    <li><strong>Atraso informado não é calote.</strong> A dívida pode ter garantia, estar em renegociação ou já ter sido paga depois do relatório.</li>
+    <li><strong>Os dados são declarados.</strong> Vêm das próprias securitizadoras, e nenhuma empresa foi procurada para comentar.</li>
+    <li><strong>37 emissões ficaram de fora</strong> em outubro, porque o relatório não permite calcular a taxa. Em 16 delas há algum outro sinal de atraso, então o número real pode ser maior.</li>
+    <li><strong>Valores antes de 2024 não são comparáveis.</strong> Em dezembro de 2023, a carteira de 163 emissões cresceu cerca de mil vezes de um mês para o outro. O padrão indica que uma securitizadora informava em milhares de reais e passou a informar em reais. As porcentagens não são afetadas.</li>
+    <li><strong>Os números podem mudar.</strong> As securitizadoras corrigem relatórios antigos. Esta página é um retrato dos arquivos de 23 de dezembro de 2026.</li>
+  </ul>
+  <ul class="refs" lang="en">
+    <li><strong>Reported arrears are not a default.</strong> The debt may be secured, under renegotiation or paid after the report.</li>
+    <li><strong>The data is self-reported.</strong> It comes from the securitization companies, and no company was contacted for comment.</li>
+    <li><strong>37 issues were left out</strong> in October because their reports do not allow the rate to be calculated. Of those, 16 show some other sign of arrears, so the real number may be higher.</li>
+    <li><strong>Amounts before 2024 are not comparable.</strong> In December 2023 the portfolio of 163 issues grew about a thousandfold in one month. The pattern indicates that one securitization company had been reporting in thousands of reais and switched to reais. Percentages are not affected.</li>
+    <li><strong>The numbers can change.</strong> Companies correct old reports. This page is a snapshot of the files of 23 December 2026.</li>
+  </ul>
+</section>
+</main>
+
+<footer><div class="col">
+  <p lang="pt">Fonte: informes mensais de CRI e CRA, <a href="https://dados.cvm.gov.br/">dados abertos da CVM</a>. Cálculos do projeto <a href="https://github.com/GabrielMacGregor/monitor-cri-cra">CRI/CRA Monitor</a>, com código aberto à consulta. Este texto não é recomendação de investimento.</p>
+  <p lang="en">Source: monthly CRI and CRA reports, <a href="https://dados.cvm.gov.br/">CVM open data</a>. Calculations by the <a href="https://github.com/GabrielMacGregor/monitor-cri-cra">CRI/CRA Monitor</a> project, whose code is public. This text is not investment advice.</p>
+</div></footer>
+
+<script type="application/json" id="figures">{"month":"2026-10","share":[{"month":"2019-09","type":"CRA","usable":72,"alerts":6},{"month":"2019-10","type":"CRA","usable":85,"alerts":8},{"month":"2019-11","type":"CRA","usable":104,"alerts":10},{"month":"2019-12","type":"CRA","usable":110,"alerts":9},{"month":"2020-01","type":"CRA","usable":114,"alerts":12},{"month":"2020-02","type":"CRA","usable":130,"alerts":15},{"month":"2020-03","type":"CRA","usable":129,"alerts":16},{"month":"2020-04","type":"CRA","usable":137,"alerts":17},{"month":"2020-05","type":"CRA","usable":145,"alerts":17},{"month":"2020-06","type":"CRA","usable":153,"alerts":18},{"month":"2020-07","type":"CRA","usable":168,"alerts":16},{"month":"2020-08","type":"CRA","usable":169,"alerts":17},{"month":"2020-09","type":"CRA","usable":152,"alerts":16},{"month":"2020-10","type":"CRA","usable":172,"alerts":14},{"month":"2020-11","type":"CRA","usable":175,"alerts":15},{"month":"2020-12","type":"CRA","usable":183,"alerts":15},{"month":"2021-01","type":"CRA","usable":183,"alerts":15},{"month":"2021-02","type":"CRA","usable":184,"alerts":14},{"month":"2021-03","type":"CRA","usable":188,"alerts":14},{"month":"2021-04","type":"CRA","usable":188,"alerts":13},{"month":"2021-05","type":"CRA","usable":203,"alerts":13},{"month":"2021-06","type":"CRA","usable":205,"alerts":15},{"month":"2021-07","type":"CRA","usable":217,"alerts":13},{"month":"2021-08","type":"CRA","usable":223,"alerts":12},{"month":"2021-09","type":"CRA","usable":223,"alerts":10},{"month":"2021-10","type":"CRA","usable":228,"alerts":11},{"month":"2021-11","type":"CRA","usable":242,"alerts":10},{"month":"2021-12","type":"CRA","usable":264,"alerts":10},{"month":"2022-01","type":"CRA","usable":276,"alerts":7},{"month":"2022-02","type":"CRA","usable":266,"alerts":5},{"month":"2022-03","type":"CRA","usable":282,"alerts":5},{"month":"2022-04","type":"CRA","usable":290,"alerts":6},{"month":"2022-05","type":"CRA","usable":323,"alerts":4},{"month":"2022-06","type":"CRA","usable":325,"alerts":6},{"month":"2022-07","type":"CRA","usable":353,"alerts":5},{"month":"2022-08","type":"CRA","usable":385,"alerts":6},{"month":"2022-09","type":"CRA","usable":399,"alerts":12},{"month":"2022-10","type":"CRA","usable":412,"alerts":9},{"month":"2022-11","type":"CRA","usable":425,"alerts":13},{"month":"2022-12","type":"CRA","usable":454,"alerts":13},{"month":"2023-01","type":"CRA","usable":475,"alerts":15},{"month":"2023-02","type":"CRA","usable":479,"alerts":15},{"month":"2023-03","type":"CRA","usable":488,"alerts":11},{"month":"2023-04","type":"CRA","usable":490,"alerts":11},{"month":"2023-05","type":"CRA","usable":496,"alerts":13},{"month":"2023-06","type":"CRA","usable":499,"alerts":12},{"month":"2023-07","type":"CRA","usable":512,"alerts":10},{"month":"2023-08","type":"CRA","usable":506,"alerts":12},{"month":"2023-09","type":"CRA","usable":510,"alerts":14},{"month":"2023-10","type":"CRA","usable":514,"alerts":18},{"month":"2023-11","type":"CRA","usable":517,"alerts":15},{"month":"2023-12","type":"CRA","usable":530,"alerts":16},{"month":"2024-01","type":"CRA","usable":542,"alerts":17},{"month":"2024-02","type":"CRA","usable":548,"alerts":18},{"month":"2024-03","type":"CRA","usable":555,"alerts":13},{"month":"2024-04","type":"CRA","usable":560,"alerts":17},{"month":"2024-05","type":"CRA","usable":561,"alerts":11},{"month":"2024-06","type":"CRA","usable":556,"alerts":11},{"month":"2024-07","type":"CRA","usable":560,"alerts":14},{"month":"2024-08","type":"CRA","usable":563,"alerts":14},{"month":"2024-09","type":"CRA","usable":561,"alerts":19},{"month":"2024-10","type":"CRA","usable":590,"alerts":22},{"month":"2024-11","type":"CRA","usable":593,"alerts":22},{"month":"2024-12","type":"CRA","usable":614,"alerts":22},{"month":"2025-01","type":"CRA","usable":643,"alerts":24},{"month":"2025-02","type":"CRA","usable":645,"alerts":23},{"month":"2025-03","type":"CRA","usable":641,"alerts":25},{"month":"2025-04","type":"CRA","usable":633,"alerts":33},{"month":"2025-05","type":"CRA","usable":638,"alerts":32},{"month":"2025-06","type":"CRA","usable":639,"alerts":33},{"month":"2025-07","type":"CRA","usable":646,"alerts":34},{"month":"2025-08","type":"CRA","usable":654,"alerts":32},{"month":"2025-09","type":"CRA","usable":641,"alerts":51},{"month":"2025-10","type":"CRA","usable":652,"alerts":53},{"month":"2025-11","type":"CRA","usable":644,"alerts":53},{"month":"2025-12","type":"CRA","usable":655,"alerts":49},{"month":"2026-01","type":"CRA","usable":648,"alerts":51},{"month":"2026-02","type":"CRA","usable":643,"alerts":52},{"month":"2026-03","type":"CRA","usable":638,"alerts":50},{"month":"2026-04","type":"CRA","usable":633,"alerts":33},{"month":"2026-05","type":"CRA","usable":630,"alerts":34},{"month":"2026-06","type":"CRA","usable":615,"alerts":23},{"month":"2026-07","type":"CRA","usable":563,"alerts":34},{"month":"2026-08","type":"CRA","usable":607,"alerts":35},{"month":"2026-09","type":"CRA","usable":601,"alerts":40},{"month":"2026-10","type":"CRA","usable":578,"alerts":42},{"month":"2022-07","type":"CRI","usable":1358,"alerts":98},{"month":"2022-08","type":"CRI","usable":1387,"alerts":142},{"month":"2022-09","type":"CRI","usable":1452,"alerts":148},{"month":"2022-10","type":"CRI","usable":1494,"alerts":149},{"month":"2022-11","type":"CRI","usable":1521,"alerts":151},{"month":"2022-12","type":"CRI","usable":1568,"alerts":145},{"month":"2023-01","type":"CRI","usable":1640,"alerts":147},{"month":"2023-02","type":"CRI","usable":1636,"alerts":141},{"month":"2023-03","type":"CRI","usable":1645,"alerts":140},{"month":"2023-04","type":"CRI","usable":1650,"alerts":140},{"month":"2023-05","type":"CRI","usable":1660,"alerts":141},{"month":"2023-06","type":"CRI","usable":1667,"alerts":139},{"month":"2023-07","type":"CRI","usable":1688,"alerts":148},{"month":"2023-08","type":"CRI","usable":1707,"alerts":143},{"month":"2023-09","type":"CRI","usable":1710,"alerts":143},{"month":"2023-10","type":"CRI","usable":1731,"alerts":145},{"month":"2023-11","type":"CRI","usable":1729,"alerts":146},{"month":"2023-12","type":"CRI","usable":1767,"alerts":148},{"month":"2024-01","type":"CRI","usable":1790,"alerts":150},{"month":"2024-02","type":"CRI","usable":1793,"alerts":151},{"month":"2024-03","type":"CRI","usable":1812,"alerts":145},{"month":"2024-04","type":"CRI","usable":1827,"alerts":149},{"month":"2024-05","type":"CRI","usable":1843,"alerts":146},{"month":"2024-06","type":"CRI","usable":1857,"alerts":147},{"month":"2024-07","type":"CRI","usable":1855,"alerts":142},{"month":"2024-08","type":"CRI","usable":1866,"alerts":144},{"month":"2024-09","type":"CRI","usable":1875,"alerts":146},{"month":"2024-10","type":"CRI","usable":1944,"alerts":146},{"month":"2024-11","type":"CRI","usable":1970,"alerts":143},{"month":"2024-12","type":"CRI","usable":1977,"alerts":147},{"month":"2025-01","type":"CRI","usable":2090,"alerts":148},{"month":"2025-02","type":"CRI","usable":2111,"alerts":153},{"month":"2025-03","type":"CRI","usable":2109,"alerts":150},{"month":"2025-04","type":"CRI","usable":2126,"alerts":166},{"month":"2025-05","type":"CRI","usable":2151,"alerts":167},{"month":"2025-06","type":"CRI","usable":2157,"alerts":162},{"month":"2025-07","type":"CRI","usable":2160,"alerts":162},{"month":"2025-08","type":"CRI","usable":2125,"alerts":145},{"month":"2025-09","type":"CRI","usable":2162,"alerts":164},{"month":"2025-10","type":"CRI","usable":2172,"alerts":162},{"month":"2025-11","type":"CRI","usable":2187,"alerts":175},{"month":"2025-12","type":"CRI","usable":2217,"alerts":177},{"month":"2026-01","type":"CRI","usable":2047,"alerts":177},{"month":"2026-02","type":"CRI","usable":2203,"alerts":181},{"month":"2026-03","type":"CRI","usable":2208,"alerts":166},{"month":"2026-04","type":"CRI","usable":2227,"alerts":142},{"month":"2026-05","type":"CRI","usable":2240,"alerts":165},{"month":"2026-06","type":"CRI","usable":2230,"alerts":177},{"month":"2026-07","type":"CRI","usable":2239,"alerts":171},{"month":"2026-08","type":"CRI","usable":2251,"alerts":171},{"month":"2026-09","type":"CRI","usable":2276,"alerts":166},{"month":"2026-10","type":"CRI","usable":2251,"alerts":160}],"without_issuer":[{"month":"2024-01","usable":542,"alerts":17},{"month":"2024-02","usable":548,"alerts":18},{"month":"2024-03","usable":555,"alerts":13},{"month":"2024-04","usable":560,"alerts":17},{"month":"2024-05","usable":561,"alerts":11},{"month":"2024-06","usable":556,"alerts":11},{"month":"2024-07","usable":560,"alerts":14},{"month":"2024-08","usable":563,"alerts":14},{"month":"2024-09","usable":561,"alerts":19},{"month":"2024-10","usable":590,"alerts":22},{"month":"2024-11","usable":593,"alerts":22},{"month":"2024-12","usable":614,"alerts":22},{"month":"2025-01","usable":619,"alerts":23},{"month":"2025-02","usable":622,"alerts":23},{"month":"2025-03","usable":618,"alerts":25},{"month":"2025-04","usable":613,"alerts":30},{"month":"2025-05","usable":614,"alerts":29},{"month":"2025-06","usable":615,"alerts":30},{"month":"2025-07","usable":619,"alerts":31},{"month":"2025-08","usable":627,"alerts":29},{"month":"2025-09","usable":614,"alerts":30},{"month":"2025-10","usable":625,"alerts":32},{"month":"2025-11","usable":618,"alerts":32},{"month":"2025-12","usable":629,"alerts":29},{"month":"2026-01","usable":623,"alerts":32},{"month":"2026-02","usable":617,"alerts":33},{"month":"2026-03","usable":611,"alerts":31},{"month":"2026-04","usable":606,"alerts":32},{"month":"2026-05","usable":603,"alerts":33},{"month":"2026-06","usable":589,"alerts":22},{"month":"2026-07","usable":535,"alerts":28},{"month":"2026-08","usable":579,"alerts":30},{"month":"2026-09","usable":572,"alerts":35},{"month":"2026-10","usable":555,"alerts":34}],"issuer_reports":[{"month":"2025-06","alerts":3,"unpaid_mn":305.5,"not_due_mn":1289.6},{"month":"2025-07","alerts":3,"unpaid_mn":304.7,"not_due_mn":1352.1},{"month":"2025-08","alerts":3,"unpaid_mn":272.7,"not_due_mn":1351.7},{"month":"2025-09","alerts":21,"unpaid_mn":1085.5,"not_due_mn":1398.9},{"month":"2025-10","alerts":21,"unpaid_mn":1091.2,"not_due_mn":1394.1},{"month":"2025-11","alerts":21,"unpaid_mn":1092.2,"not_due_mn":1375.4},{"month":"2025-12","alerts":20,"unpaid_mn":1085.7,"not_due_mn":1368.7},{"month":"2026-01","alerts":19,"unpaid_mn":991.2,"not_due_mn":1217.0},{"month":"2026-02","alerts":19,"unpaid_mn":992.5,"not_due_mn":1383.7},{"month":"2026-03","alerts":19,"unpaid_mn":994.1,"not_due_mn":1438.8},{"month":"2026-04","alerts":1,"unpaid_mn":103.5,"not_due_mn":1391.2},{"month":"2026-05","alerts":1,"unpaid_mn":105.0,"not_due_mn":1382.4},{"month":"2026-06","alerts":1,"unpaid_mn":93.4,"not_due_mn":1261.0},{"month":"2026-07","alerts":6,"unpaid_mn":493.5,"not_due_mn":941.3},{"month":"2026-08","alerts":5,"unpaid_mn":419.3,"not_due_mn":924.2},{"month":"2026-09","alerts":5,"unpaid_mn":419.3,"not_due_mn":979.7},{"month":"2026-10","alerts":8,"unpaid_mn":734.2,"not_due_mn":634.9}],"amounts":[{"month":"2024-01","total_mn":896.0,"largest_mn":509.0},{"month":"2024-02","total_mn":1317.0,"largest_mn":518.0},{"month":"2024-03","total_mn":869.0,"largest_mn":520.0},{"month":"2024-04","total_mn":1044.0,"largest_mn":524.0},{"month":"2024-05","total_mn":738.0,"largest_mn":529.0},{"month":"2024-06","total_mn":744.0,"largest_mn":535.0},{"month":"2024-07","total_mn":781.0,"largest_mn":528.0},{"month":"2024-08","total_mn":751.0,"largest_mn":513.0},{"month":"2024-09","total_mn":903.0,"largest_mn":546.0},{"month":"2024-10","total_mn":1394.0,"largest_mn":552.0},{"month":"2024-11","total_mn":1574.0,"largest_mn":713.0},{"month":"2024-12","total_mn":1191.0,"largest_mn":565.0},{"month":"2025-01","total_mn":1270.0,"largest_mn":565.0},{"month":"2025-02","total_mn":2360.0,"largest_mn":839.0},{"month":"2025-03","total_mn":1566.0,"largest_mn":571.0},{"month":"2025-04","total_mn":2645.0,"largest_mn":859.0},{"month":"2025-05","total_mn":3326.0,"largest_mn":868.0},{"month":"2025-06","total_mn":3460.0,"largest_mn":876.0},{"month":"2025-07","total_mn":2649.0,"largest_mn":626.0},{"month":"2025-08","total_mn":1921.0,"largest_mn":612.0},{"month":"2025-09","total_mn":2948.0,"largest_mn":612.0},{"month":"2025-10","total_mn":3003.0,"largest_mn":623.0},{"month":"2025-11","total_mn":3029.0,"largest_mn":623.0},{"month":"2025-12","total_mn":2852.0,"largest_mn":658.0},{"month":"2026-01","total_mn":2689.0,"largest_mn":616.0},{"month":"2026-02","total_mn":2736.0,"largest_mn":652.0},{"month":"2026-03","total_mn":2945.0,"largest_mn":745.0},{"month":"2026-04","total_mn":2140.0,"largest_mn":741.0},{"month":"2026-05","total_mn":2054.0,"largest_mn":636.0},{"month":"2026-06","total_mn":1647.0,"largest_mn":542.0},{"month":"2026-07","total_mn":1755.0,"largest_mn":150.0},{"month":"2026-08","total_mn":2242.0,"largest_mn":521.0},{"month":"2026-09","total_mn":3060.0,"largest_mn":669.0},{"month":"2026-10","total_mn":4162.0,"largest_mn":932.0}],"issuers":[{"name":"Eco Securitizadora de Direitos Creditórios do Agronegócio","usable":199,"alerts":17,"amount_mn":2166.0},{"name":"CANAL COMPANHIA DE SECURITIZAÇÃO","usable":23,"alerts":8,"amount_mn":734.0},{"name":"Companhia Província de Securitização","usable":10,"alerts":7,"amount_mn":303.0},{"name":"REIT SECURITIZADORA S.A.","usable":6,"alerts":5,"amount_mn":289.0},{"name":"Opea Securitizadora","usable":154,"alerts":3,"amount_mn":565.0},{"name":"HABITASEC SECURITIZADORA S.A.","usable":5,"alerts":1,"amount_mn":103.0},{"name":"Gaia Impacto Securitizadora S.A.","usable":3,"alerts":1,"amount_mn":2.0}],"year_later":[{"outcome":"on_alert","n":28,"of_issuer":8},{"outcome":"below","n":11,"of_issuer":8},{"outcome":"no_report","n":9,"of_issuer":2},{"outcome":"no_data","n":4,"of_issuer":3},{"outcome":"still_unpaid","n":1,"of_issuer":0}],"facts":[{"alerts":42,"usable":578,"portfolio_bn":185.0,"whole_portfolio":28,"total_mn":4162.0,"largest_mn":932.0,"top_ten_mn":2896.0,"unusable":37,"late_sign":16}],"thousands":[{"certificates":163}]}</script>
+<script>
+"use strict";
+const F = JSON.parse(document.getElementById("figures").textContent), root = document.documentElement;
+const T = {
+  pt: {title:"O atraso voltou ao agro", loc:"pt-BR", cra:"CRA (agronegócio)", cri:"CRI (imobiliário)", all:"Todos os CRA", without:"Sem a Canal",
+    whole:"Em alerta, com praticamente toda a carteira vencida", part:"Em alerta, com parte da carteira vencida", ok:"Abaixo do limite",
+    largest:"Maior emissão do mês", others:"Demais emissões em alerta", total:"Total", table:"Ver os números em tabela", month:"Mês", of:"de", alerts:"em alerta", inAlert:"vencidos nas emissões em alerta",
+    later:{on_alert:"Em alerta",below:"Abaixo do limite",no_report:"Sem relatório no mês",no_data:"Relatório sem dados suficientes",still_unpaid:"Ainda com mais de 10% sem pagamento"},
+    hint:{no_report:"A emissão pode ter sido encerrada; os dados não dizem",still_unpaid:"O atraso informado passou a ter menos de 90 dias"}, mn:"mi", bn:"bi"},
+  en: {title:"Late payments are back in Brazilian farm credit", loc:"en-US", cra:"CRA (agribusiness)", cri:"CRI (real estate)", all:"All CRA", without:"Without Canal",
+    whole:"On alert, with practically the whole portfolio overdue", part:"On alert, with part of the portfolio overdue", ok:"Below the limit",
+    largest:"Largest issue of the month", others:"Other issues on alert", total:"Total", table:"See the numbers in a table", month:"Month", of:"of", alerts:"on alert", inAlert:"overdue in the issues on alert",
+    later:{on_alert:"On alert",below:"Below the limit",no_report:"No report that month",no_data:"Report without enough data",still_unpaid:"Still more than 10% unpaid"},
+    hint:{no_report:"The issue may have ended; the data does not say",still_unpaid:"The reported delay is now under 90 days"}, mn:"million", bn:"billion"}
+};
+const NAMES = {"Eco Securitizadora de Direitos Creditórios do Agronegócio":"Eco","CANAL COMPANHIA DE SECURITIZAÇÃO":"Canal","Companhia Província de Securitização":"Província","REIT SECURITIZADORA S.A.":"Reit","Opea Securitizadora":"Opea","HABITASEC SECURITIZADORA S.A.":"Habitasec","Gaia Impacto Securitizadora S.A.":"Gaia Impacto"};
+let L = T.pt, step = null;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const num = (v, d = 0) => v.toLocaleString(L.loc, {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = v => num(v, 1) + "%";
+const monthName = m => new Date(m + "-15T12:00:00Z").toLocaleDateString(L.loc, {month:"short", year:"numeric", timeZone:"UTC"}).replace(". de ", " ").replace(".", "");
+function h(tag, attrs = {}, ...kids) { const e = document.createElement(tag); for (const k in attrs) k === "style" ? e.style.cssText = attrs[k] : e.setAttribute(k, attrs[k]); e.append(...kids); return e; }
+function s(tag, attrs = {}, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+const legend = (id, items, cls) => $(id).replaceChildren(...items.map(([c, t]) => h("li", {}, h("i", {class:cls, style:"background:" + c}), t)));
+function table(id, head, rows) {
+  const box = $(id), open = box.querySelector("details")?.open;
+  const d = h("details", open ? {open:""} : {}, h("summary", {}, L.table), h("div", {class:"scroll", tabindex:"0", role:"region", "aria-label":L.table}, h("table", {},
+    h("thead", {}, h("tr", {}, ...head.map(t => h("th", {scope:"col"}, t)))), h("tbody", {}, ...rows.map(r => h("tr", {}, ...r.map(c => h("td", {}, c))))))));
+  box.replaceChildren(d);
+}
+/* Shared frame: axes, pointer and keyboard readout. */
+function frame(id, months, max, ticks, fmt, label, height, right, pad = 0) {
+  const el = $(id), W = Math.max(300, el.clientWidth), small = W < 480, H = small ? Math.min(height, 250) : height;
+  const m = {t:18, r:right, b:26, l:fmt(max).length * 9 + 10 + pad}, n = months.length;
+  const x = i => m.l + (W - m.l - m.r) * i / (n - 1), y = v => H - m.b - (H - m.t - m.b) * v / max;
+  const svg = s("svg", {viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":label, tabindex:"0"});
+  ticks.forEach(t => { svg.append(s("line", {x1:m.l - pad, x2:W - m.r + pad, y1:y(t), y2:y(t), stroke:t ? "var(--grid)" : "var(--axis)"}), s("text", {x:m.l - pad - 8, y:y(t) + 4, "text-anchor":"end"}, fmt(t))); });
+  months.forEach((mo, i) => { if (mo.endsWith("-01")) svg.append(s("text", {x:x(i), y:H - 6, "text-anchor":"middle"}, mo.slice(0, 4))); });
+  const tip = h("div", {class:"tip"}), hair = s("line", {y1:m.t, y2:H - m.b, stroke:"var(--ink-2)", visibility:"hidden"});
+  el.replaceChildren(svg, tip);
+  let at = n - 1;
+  function readout(rows) {
+    const show = i => { at = Math.max(0, Math.min(n - 1, i)); hair.setAttribute("x1", x(at)); hair.setAttribute("x2", x(at)); hair.setAttribute("visibility", "visible");
+      tip.replaceChildren(h("b", {}, monthName(months[at])), ...rows(at).map(([c, v, t]) => h("div", {}, h("i", {style:"background:" + c}), h("b", {}, v), " " + t))); tip.style.opacity = 1;
+      const k = el.clientWidth / W, left = x(at) * k + 12; tip.style.left = Math.max(0, left + tip.offsetWidth > el.clientWidth ? x(at) * k - tip.offsetWidth - 12 : left) + "px"; };
+    const hide = () => { tip.style.opacity = 0; hair.setAttribute("visibility", "hidden"); };
+    svg.append(hair);
+    const move = e => { const b = svg.getBoundingClientRect(); show(Math.round(((e.clientX - b.left) * W / b.width - m.l) / (W - m.l - m.r) * (n - 1))); };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", () => { if (svg.matches(":focus-visible")) show(at); }); svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", e => { const d = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+  }
+  return {svg, x, y, m, W, H, readout};
+}
+const rate = r => 100 * r.alerts / r.usable;
+function lines(id, months, series, max, ticks, label, height) {
+  const f = frame(id, months, max, ticks, v => v + "%", label, height, 58);
+  series.forEach(se => { let d = "", pen = false; months.forEach((mo, i) => { const r = se.by[mo]; if (!r) { pen = false; return; } d += (pen ? "L" : "M") + f.x(i).toFixed(1) + " " + f.y(rate(r)).toFixed(1); pen = true; });
+    f.svg.append(s("path", {d, fill:"none", stroke:se.color, "stroke-width":2.25, "stroke-linejoin":"round", "stroke-linecap":"round"})); });
+  return f;
+}
+const dot = (f, i, v, color, r = 5) => s("circle", {cx:f.x(i), cy:f.y(v), r, fill:color, stroke:"var(--page)", "stroke-width":2});
+const index = rows => Object.fromEntries(rows.map(r => [r.month, r]));
+const cra = index(F.share.filter(r => r.type === "CRA")), cri = index(F.share.filter(r => r.type === "CRI")), out = index(F.without_issuer);
+
+function squares() {
+  const el = $("squares"), W = Math.max(280, el.clientWidth), k = F.facts[0], cols = W < 480 ? 26 : 34, c = W / cols, svg = s("svg", {viewBox:`0 0 ${W} ${Math.ceil(k.usable / cols) * c}`, role:"img", "aria-label":`${k.alerts} ${L.of} ${k.usable} ${L.alerts}`});
+  for (let i = 0; i < k.usable; i++) svg.append(s("rect", {x:(i % cols) * c + 1, y:Math.floor(i / cols) * c + 1, width:c - 2, height:c - 2, rx:2, fill:i < k.whole_portfolio ? "var(--deep)" : i < k.alerts ? "var(--cra)" : "var(--idle)"}));
+  el.replaceChildren(svg);
+  legend("squares-legend", [["var(--deep)", `${L.whole}: ${k.whole_portfolio}`], ["var(--cra)", `${L.part}: ${k.alerts - k.whole_portfolio}`], ["var(--idle)", `${L.ok}: ${k.usable - k.alerts}`]], "sq");
+}
+let share;
+function drawShare() {
+  const months = Object.keys(cra), series = [{by:cri, color:"var(--cri)"}, {by:cra, color:"var(--cra)"}];
+  const f = lines("share", months, series, 14, [0, 2, 4, 6, 8, 10, 12, 14], L.cra + " / " + L.cri, 430);
+  legend("share-legend", [["var(--cra)", L.cra], ["var(--cri)", L.cri]], "ln");
+  const mark = s("g"); f.svg.append(mark); share = {f, months, mark}; focusStep();
+  f.readout(i => [[cra, "var(--cra)", "CRA"], [cri, "var(--cri)", "CRI"]].filter(([b]) => b[months[i]]).map(([b, c, t]) => { const r = b[months[i]]; return [c, pct(rate(r)), `${t} (${num(r.alerts)} ${L.of} ${num(r.usable)})`]; }));
+  table("share-table", [L.month, "CRA %", `CRA ${L.alerts}`, "CRI %", `CRI ${L.alerts}`], months.toReversed().map(m => [monthName(m), pct(rate(cra[m])), `${cra[m].alerts} ${L.of} ${num(cra[m].usable)}`, cri[m] ? pct(rate(cri[m])) : "–", cri[m] ? `${cri[m].alerts} ${L.of} ${num(cri[m].usable)}` : "–"]));
+}
+function focusStep() {
+  if (!share) return;
+  const {f, months, mark} = share, m = step || months.at(-1), i = months.indexOf(m), v = rate(cra[m]), last = i === months.length - 1;
+  mark.replaceChildren(s("line", {x1:f.x(i), x2:f.x(i), y1:f.y(v), y2:f.H - f.m.b, stroke:"var(--cra)", "stroke-opacity":.45}));
+  if (last) mark.append(dot(f, i, rate(cri[m]), "var(--cri)", 4.5), s("text", {class:"v", x:f.x(i) + 11, y:f.y(rate(cri[m])) + 16}, pct(rate(cri[m]))));
+  mark.append(dot(f, i, v, "var(--cra)", 6), s("text", {class:"v", x:last ? f.x(i) + 11 : f.x(i), y:last ? f.y(v) - 3 : f.y(v) - 13, "text-anchor":last ? "start" : "middle"}, pct(v)));
+}
+function drawAmounts() {
+  const rows = F.amounts, months = rows.map(r => r.month), bn = v => num(v / 1000, 2);
+  const f = frame("amounts", months, 5, [0, 1, 2, 3, 4, 5], v => String(v), L.others, 330, 14, 12), w = Math.min(20, (f.W - f.m.l - f.m.r) / rows.length - 2);
+  rows.forEach((r, i) => { const x = f.x(i) - w / 2, y0 = f.y(0), y1 = f.y(r.largest_mn / 1000), y2 = f.y(r.total_mn / 1000), q = Math.min(4, w / 2, Math.max(0, y1 - 2 - y2));
+    f.svg.append(s("rect", {x, y:y1, width:w, height:y0 - y1, fill:"var(--pale)"}), s("path", {d:`M${x} ${y1 - 2}V${y2 + q}Q${x} ${y2} ${x + q} ${y2}H${x + w - q}Q${x + w} ${y2} ${x + w} ${y2 + q}V${y1 - 2}Z`, fill:"var(--cra)"})); });
+  for (const m of ["2024-10", F.month]) { const i = months.indexOf(m); f.svg.append(s("text", {class:"v", x:f.x(i) + (i === rows.length - 1 ? w / 2 : 0), y:f.y(rows[i].total_mn / 1000) - 8, "text-anchor":i === rows.length - 1 ? "end" : "middle"}, num(rows[i].total_mn / 1000, 1))); }
+  legend("amounts-legend", [["var(--cra)", L.others], ["var(--pale)", L.largest]], "sq");
+  f.readout(i => { const r = rows[i]; return [["transparent", `R$ ${bn(r.total_mn)} ${L.bn}`, L.total], ["var(--cra)", `R$ ${bn(r.total_mn - r.largest_mn)} ${L.bn}`, L.others], ["var(--pale)", `R$ ${bn(r.largest_mn)} ${L.bn}`, L.largest]]; });
+  table("amounts-table", [L.month, `${L.total} (R$ ${L.mn})`, `${L.largest} (R$ ${L.mn})`], rows.toReversed().map(r => [monthName(r.month), num(r.total_mn), num(r.largest_mn)]));
+}
+function drawWithout() {
+  const months = Object.keys(out), end = months.length - 1, m = months[end];
+  const f = lines("without", months, [{by:out, color:"var(--mute)"}, {by:cra, color:"var(--cra)"}], 10, [0, 2, 4, 6, 8, 10], L.all + " / " + L.without, 320);
+  f.svg.append(dot(f, end, rate(out[m]), "var(--mute)"), dot(f, end, rate(cra[m]), "var(--cra)"), s("text", {class:"v", x:f.x(end) + 10, y:f.y(rate(cra[m])) + 2}, pct(rate(cra[m]))), s("text", {class:"v", x:f.x(end) + 10, y:f.y(rate(out[m])) + 9}, pct(rate(out[m]))));
+  legend("without-legend", [["var(--cra)", L.all], ["var(--mute)", L.without]], "ln");
+  f.readout(i => [["var(--cra)", cra, L.all], ["var(--mute)", out, L.without]].map(([c, b, t]) => { const r = b[months[i]]; return [c, pct(rate(r)), `${t} (${r.alerts} ${L.of} ${num(r.usable)})`]; }));
+  table("without-table", [L.month, L.all, L.without], months.toReversed().map(k => [monthName(k), pct(rate(cra[k])), pct(rate(out[k]))]));
+}
+const row = (name, hint, value, max, dim) => h("li", {}, h("div", {}, name, ...(hint ? [h("small", {}, hint)] : [])), h("div", {class:"track"}, h("i", {class:dim ? "dim" : "", style:`width:${88 * value / max}%`}), num(value)));
+function draw() {
+  L = T[root.dataset.lang]; document.title = L.title; root.lang = L.loc;
+  squares(); drawShare(); drawAmounts(); drawWithout();
+  $("issuers").replaceChildren(...F.issuers.map(r => row(NAMES[r.name] || r.name, `${L.of} ${r.usable} · R$ ${num(r.amount_mn)} ${L.mn} ${L.inAlert}`, r.alerts, F.issuers[0].alerts)));
+  $("later").replaceChildren(...F.year_later.map(r => row(L.later[r.outcome], L.hint[r.outcome], r.n, F.year_later[0].n, r.outcome !== "on_alert")));
+}
+function setLang(lang, save) {
+  root.dataset.lang = lang; document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.set === lang));
+  if (save) { try { localStorage.setItem("lang", lang); } catch {} const u = new URL(location); u.searchParams.set("lang", lang); try { history.replaceState(null, "", u); } catch {} }
+  draw();
+}
+let saved; try { saved = localStorage.getItem("lang"); } catch {}
+const asked = new URLSearchParams(location.search).get("lang") || saved;
+setLang(T[asked] ? asked : "pt");
+document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set, true)));
+const steps = [...document.querySelectorAll(".step")];
+const watch = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  steps.forEach(x => x.classList.toggle("on", x === e.target)); step = e.target.dataset.month; focusStep();
+}), {rootMargin:"-50% 0px -40% 0px"});
+steps.forEach(x => watch.observe(x));
+let width = innerWidth, timer;
+addEventListener("resize", () => { if (innerWidth === width) return; width = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 150); });
+</script>
+</body>
+</html>
