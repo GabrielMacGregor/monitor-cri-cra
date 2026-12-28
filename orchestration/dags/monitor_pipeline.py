@@ -36,7 +36,7 @@ with DAG(
     dag_id="monitor_pipeline",
     description="CVM files -> DuckDB -> dbt -> checked Parquet tables, on this computer only",
     doc_md=__doc__,
-    # After the production run, which starts on Mondays at 6:17 in Sao Paulo.
+    # Later than the first production run of the week, due on Mondays at 6:17 in Sao Paulo.
     schedule="0 10 * * 1",
     start_date=pendulum.datetime(2026, 12, 1, tz="America/Sao_Paulo"),
     # CVM only serves today's files, so running a past date would collect the same thing again.

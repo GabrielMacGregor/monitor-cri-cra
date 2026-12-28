@@ -40,8 +40,9 @@ replaced before it cannot be recovered.
 - Reports tables and columns that appear or disappear between versions.
 - Retries temporary errors. One failing file does not stop the others, and the run exits with 1.
 
-GitHub Actions collects every Monday. The copies are kept in
-[Releases](https://github.com/GabrielMacGregor/monitor-cri-cra/releases), and the manifest is
+GitHub Actions is scheduled to collect every Monday, and again on Wednesday in case GitHub delays or
+skips the first run. If nothing changed in between, the second run stores no new copy. The copies are
+kept in [Releases](https://github.com/GabrielMacGregor/monitor-cri-cra/releases), and the manifest is
 committed only after they are uploaded.
 
 After each collection, and whenever the model changes, GitHub Actions rebuilds silver and gold from
