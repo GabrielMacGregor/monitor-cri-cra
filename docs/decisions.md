@@ -187,6 +187,10 @@ always on. It is here to practice orchestration with the real pipeline: runs wit
 per task, parameters and a view of where a run stopped. It would become the better choice for
 production with many pipelines that depend on each other, or runs that must restart from the middle.
 
+- **GitHub does not guarantee scheduled runs.** They can start hours late or be skipped, and CVM
+  usually replaces the files on Sundays, so a missed week can lose a version for good. The collection
+  is scheduled for Monday and again for Wednesday. When nothing changed, the second run only adds
+  lines to the manifest and rebuilds the same tables.
 - **Airflow has no logic of its own.** Each task calls the command that GitHub Actions also calls, so
   there is one implementation. Starting from the same 16 stored copies, on 28 December 2026, the five
   exported tables were identical to the published ones, row by row (144,609 reports).
