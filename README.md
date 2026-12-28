@@ -164,8 +164,8 @@ Paulo), if the container is on. The **Trigger** button runs it at any time.
 
 - **It publishes nothing.** It has no access to the Releases, to `data/manifest.jsonl` or to the
   website. Its files stay in Docker volumes.
-- **A failed collection is tried again** after about 1, 2 and 4 minutes. Any other failure stops the
-  run at once. The end of the task's log says where it stopped.
+- **A failed collection is tried again** up to three times, after 1 to 2, 2 to 4 and 4 to 8 minutes.
+  Any other failure stops the run at once. The end of the task's log says where it stopped.
 - **Past years:** turn on "All years" when you trigger the DAG. This downloads today's file for every
   year since 2019. It does not recover versions that CVM has already replaced: only the copies in the
   [Releases](https://github.com/GabrielMacGregor/monitor-cri-cra/releases) have those.

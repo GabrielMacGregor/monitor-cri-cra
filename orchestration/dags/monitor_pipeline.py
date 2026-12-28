@@ -74,8 +74,9 @@ with DAG(
         task_id="collect",
         bash_command=f"{BIN}/python -m monitor.collect --root /data"
         "{{ ' --all-years' if params.all_years else '' }}",
-        # The module already repeats each request for a few seconds. These cover longer problems:
-        # waits of about 1, 2 and 4 minutes. A file that was stored is not stored again.
+        # The module already repeats each request for a few seconds. These cover longer problems. The
+        # base wait is 1, 2 and 4 minutes, and Airflow stretches each one to at most twice that.
+        # A file that was stored is not stored again.
         retries=3,
         retry_delay=timedelta(minutes=1),
         retry_exponential_backoff=2,
