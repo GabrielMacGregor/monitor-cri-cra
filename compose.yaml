@@ -1,0 +1,33 @@
+# Local Airflow, for one person on one machine. Production is GitHub Actions: nothing here publishes.
+# Start: docker compose up      Interface: http://localhost:8080
+name: monitor-airflow
+
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: orchestration/Dockerfile
+    image: monitor-airflow:3.4.1
+    command: standalone # scheduler, DAG processor, triggerer and interface in one container
+    ports:
+      - "127.0.0.1:8080:8080" # only this computer can open it, which is why there is no login
+    environment:
+      AIRFLOW_HOME: /state # settings, run history (SQLite) and logs
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      # One slot for the whole installation: DuckDB accepts a single process writing.
+      AIRFLOW__CORE__DEFAULT_POOL_TASK_SLOT_COUNT: "1"
+    volumes:
+      # The code is read from the repository, so a change needs no new image.
+      - ./orchestration/dags:/opt/airflow/dags:ro
+      - ./src:/opt/project/src:ro
+      - ./transform:/opt/project/transform:ro
+      # Docker volumes and not Windows folders, where file locks and small writes are less reliable.
+      # They also keep the run away from data/manifest.jsonl, which belongs to GitHub Actions.
+      - data:/data
+      - state:/state
+
+volumes:
+  data:
+  state:

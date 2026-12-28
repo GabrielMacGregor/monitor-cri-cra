@@ -20,3 +20,14 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+
+  # Apart from the other tests: Airflow and dbt need different versions of the same package.
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build
+      - name: Check that the DAG loads and has the expected tasks
+        run: >
+          docker compose run --rm --volume ./orchestration:/tests:ro airflow
+          bash -c "pip install --quiet pytest==9.2.0 && python -m pytest -p no:cacheprovider /tests"
