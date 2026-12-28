@@ -178,3 +178,38 @@ dozens of certificates were filed with about BRL 435 billion each.
   stay with the previous issuer, so an issuer's share can change without any new delay.
 - A high share describes the issues a company administers. It does not measure the company's own
   finances.
+
+## GitHub Actions runs production and Airflow runs locally
+
+Production is a weekly job with a few steps, and GitHub Actions does it for free, with no server to
+keep on, next to the Releases and the website it publishes to. Airflow would need a machine that is
+always on. It is here to practice orchestration with the real pipeline: runs with a history, retries
+per task, parameters and a view of where a run stopped. It would become the better choice for
+production with many pipelines that depend on each other, or runs that must restart from the middle.
+
+- **Airflow has no logic of its own.** Each task calls the command that GitHub Actions also calls, so
+  there is one implementation. Starting from the same 16 stored copies, on 28 December 2026, the five
+  exported tables were identical to the published ones, row by row (144,609 reports).
+- **It cannot change production.** It has no token, and its data is in a Docker volume, because the
+  default folder contains `data/manifest.jsonl`, which only GitHub Actions should write. A volume
+  also avoids keeping the DuckDB file in a folder shared with Windows.
+- **One container, with SQLite for Airflow's own records.** `airflow standalone` starts every
+  component together and used about 1 GB of memory. Airflow recommends this only for development. For
+  a team it would be PostgreSQL and separate components; the official Compose file, with Celery and
+  Redis, asks for at least 4 GB.
+- **dbt has its own environment inside the image.** dbt-core 1.12.8 needs `pathspec` below 1.1 and
+  the tested set of Airflow 3.4.1 has 1.1.1. Tasks call that environment by its path.
+- **Only one run at a time, and no backfill.** DuckDB accepts one process writing. A pool with one
+  slot is not enough: in a test, a backfill of three dates ran three loads and then three dbt builds,
+  because a backfill does not follow the DAG's `max_active_runs`. The DAG refuses backfills.
+- **Past years are a parameter, not dates.** A backfill repeats a run for each past date, which is
+  useful when the source can answer for that date. CVM only has today's version of each yearly file,
+  so every date would download the same thing. `all_years` asks for the older files once.
+- **A second run does not duplicate data.** The collection stores a file only if its content changed,
+  and the load and dbt rebuild their tables from all the copies.
+- **Only the collection is tried again.** A network problem can pass. A failed data test gives the
+  same result every time, and repeating it only delays the warning.
+- **The reference changes only after the check passes.** The export goes to a separate folder, and
+  the check copies it over the last approved tables. A rejected run leaves them as they were.
+- **A failure appears in the interface and in the task's log.** E-mail or chat would need a password
+  on each computer, for runs that one person starts and watches.

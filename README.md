@@ -17,8 +17,8 @@ Versioned history of Brazilian securitization reports (CRI and CRA), built from
 There is also a [Power BI report](#power-bi-report) with the same figures.
 
 **Status:** every week, GitHub Actions collects the files, rebuilds and tests the delinquency model
-(dbt and DuckDB) and publishes the tables that the dashboard and the Power BI report read. A
-dedicated orchestrator is planned and not built yet.
+(dbt and DuckDB) and publishes the tables that the dashboard and the Power BI report read. The same
+steps also run [locally in Apache Airflow](#run-it-in-airflow), which publishes nothing.
 
 ## Why keep versions
 
@@ -146,6 +146,42 @@ python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
 A local run downloads its own copies to `data/bronze/`, which Git ignores.
+
+## Run it in Airflow
+
+The same pipeline also runs as an Airflow DAG on your own computer: collect the files, load them into
+DuckDB, build and test the model with dbt, export the tables and check them. It needs only Docker:
+
+```bash
+docker compose up
+```
+
+The first start builds the image and takes a few minutes. Then open <http://localhost:8080>, which
+only your computer can reach. The DAG runs once at the start and then every Monday at 10:00 (São
+Paulo), if the container is on. The **Trigger** button runs it at any time.
+
+![A finished run of the five tasks in Airflow](docs/images/airflow-run.jpg)
+
+- **It publishes nothing.** It has no access to the Releases, to `data/manifest.jsonl` or to the
+  website. Its files stay in Docker volumes.
+- **A failed collection is tried again** after about 1, 2 and 4 minutes. Any other failure stops the
+  run at once. The end of the task's log says where it stopped.
+- **Past years:** turn on "All years" when you trigger the DAG. This downloads today's file for every
+  year since 2019. It does not recover versions that CVM has already replaced: only the copies in the
+  [Releases](https://github.com/GabrielMacGregor/monitor-cri-cra/releases) have those.
+- **A run that loses reports is not approved.** The check compares it with the last approved run and
+  keeps that run's tables. The first run has nothing to compare with, so it becomes the reference. To
+  accept a real drop, delete the reference and run again:
+
+```bash
+docker compose exec airflow rm -r /data/approved
+```
+
+After a change to `pyproject.toml`, start with `docker compose up --build`. To stop, use
+`docker compose down`. Adding `--volumes` also deletes the copies and the run history.
+
+[docs/decisions.md](docs/decisions.md#github-actions-runs-production-and-airflow-runs-locally)
+explains why the project has both Airflow and GitHub Actions.
 
 ## Data license
 
